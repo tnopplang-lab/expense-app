@@ -1,0 +1,1790 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>สมุดรายจ่ายและน้ำมัน</title>
+<meta name="description" content="จดรายรับรายจ่าย ค่าใช้จ่ายประจำ เงินออม และการเติมน้ำมัน ข้อมูลเก็บในเครื่องของคุณ ไม่ต้องสมัครหรือล็อกอิน">
+<meta name="theme-color" content="#0b7a62">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="สมุดรายจ่าย">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Layout: one phone-width column, sticky month header, fixed bottom action bar; the fuel form is a pump-style LCD panel */
+:root{
+  --bg:#edf1ef; --surface:#ffffff; --surface-2:#f5f8f6; --line:#d6dedb; --fg:#16222a; --muted:#5a6a6f;
+  --accent:#0b7a62; --accent-soft:#d9eee7; --accent-ink:#ffffff;
+  --fuel:#b8680c; --fuel-soft:#faecd8;
+  --fixed:#4656b0; --fixed-soft:#e3e6f7;
+  --credit:#8a4fb8; --credit-soft:#efe4f7;
+  --income:#1f7a3a; --income-soft:#dff1e4;
+  --danger:#b2352a; --danger-soft:#f8e1dd;
+  --lcd-bg:#14211d; --lcd-fg:#a6f2cd; --lcd-dim:#5d8c77; --lcd-line:#2a3d36;
+  --p0:#d0573b; --p1:#2f6fb5; --p2:#8a55b8; --p3:#3c8a8f; --p4:#c23d6e; --p5:#5f8f2c; --p6:#b98a1e; --p7:#7a5c46; --p8:#2b8a5e; --p9:#7a8288;
+  --shadow:0 1px 2px rgba(20,40,35,.06),0 6px 20px rgba(20,40,35,.07);
+  --f-display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1517; --surface:#172126; --surface-2:#1c282e; --line:#2a3940; --fg:#e4ecea; --muted:#93a4a8;
+  --accent:#3cc39f; --accent-soft:#163a31; --accent-ink:#06221b;
+  --fuel:#f0a446; --fuel-soft:#3a2a14;
+  --fixed:#8f9df0; --fixed-soft:#232a4a;
+  --credit:#c79cec; --credit-soft:#33243f;
+  --income:#6fd08a; --income-soft:#173322;
+  --danger:#f07a6c; --danger-soft:#3d1f1b;
+  --lcd-bg:#0a120f; --lcd-fg:#a6f2cd; --lcd-dim:#4f7867; --lcd-line:#21332c;
+  --p0:#f0846a; --p1:#6aa3e6; --p2:#b98be0; --p3:#6cc2c7; --p4:#ec79a1; --p5:#9ccc62; --p6:#e0b54c; --p7:#c49a7c; --p8:#5fcf98; --p9:#a2abb0;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1517; --surface:#172126; --surface-2:#1c282e; --line:#2a3940; --fg:#e4ecea; --muted:#93a4a8;
+  --accent:#3cc39f; --accent-soft:#163a31; --accent-ink:#06221b;
+  --fuel:#f0a446; --fuel-soft:#3a2a14;
+  --fixed:#8f9df0; --fixed-soft:#232a4a;
+  --credit:#c79cec; --credit-soft:#33243f;
+  --income:#6fd08a; --income-soft:#173322;
+  --danger:#f07a6c; --danger-soft:#3d1f1b;
+  --lcd-bg:#0a120f; --lcd-fg:#a6f2cd; --lcd-dim:#4f7867; --lcd-line:#21332c;
+  --p0:#f0846a; --p1:#6aa3e6; --p2:#b98be0; --p3:#6cc2c7; --p4:#ec79a1; --p5:#9ccc62; --p6:#e0b54c; --p7:#c49a7c; --p8:#5fcf98; --p9:#a2abb0;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:12px;padding-block:12px 8px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.15rem;letter-spacing:.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:flex;font-family:var(--f-body);font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:0}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;padding:0}
+.icon-btn svg{width:20px;height:20px}
+.month{display:flex;align-items:center;gap:6px;padding-block:0 10px}
+.month .label{flex:1;text-align:center;font-family:var(--f-display);font-weight:600;font-size:1.05rem}
+.month .icon-btn{width:36px;height:36px}
+.tabs{display:flex;gap:3px;padding:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.tabs button{flex:1;min-width:0;border:0;background:transparent;padding:8px 2px;border-radius:9px;font-weight:500;font-size:.9rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+
+main{padding-block:16px 120px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.sec-title{font-family:var(--f-display);font-weight:600;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.status{align-items:center;gap:6px}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.status.ok .dot{background:var(--accent)}
+.status.warn .dot{background:var(--fuel)}
+
+.summary{display:grid;gap:14px}
+.big{font-family:var(--f-display);font-weight:700;font-size:2.4rem;line-height:1.1;letter-spacing:-.01em}
+.big .cur{font-size:1.3rem;margin-right:4px;color:var(--muted);font-weight:600}
+.split{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--muted)}
+.split b{color:var(--fg);font-weight:600}
+.legend{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.budget{display:grid;gap:6px;font-size:.85rem}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar.over>i{background:var(--danger)}
+.chart-box{overflow-x:auto}
+.chart-box svg{display:block;width:100%;height:auto;min-width:300px}
+.chart-box text{fill:var(--muted);font-size:9px;font-family:var(--f-body)}
+.chart-box .b-exp{fill:var(--accent)}
+.chart-box .b-fuel{fill:var(--fuel)}
+.chart-box .b-cred{fill:var(--credit)}
+.chart-box .b-fix{fill:var(--fixed)}
+.chart-box .grid{stroke:var(--line);stroke-width:1}
+.chart-box .ref{stroke:var(--income);stroke-width:1.5;stroke-dasharray:4 3}
+.chart-box text.ref-t{fill:var(--income);font-weight:600}
+.chart-box .today{fill:var(--fg);font-weight:700}
+
+.flow{display:grid;gap:6px;font-size:.92rem;border-top:1px dashed var(--line);padding-top:12px}
+.flow>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.flow .neg{color:var(--muted)}
+.flow .sub{font-weight:600;border-top:1px solid var(--line);padding-top:6px}
+.flow .res{font-weight:700;font-family:var(--f-display);font-size:1.15rem;border-top:1px solid var(--line);padding-top:6px}
+.flow .bad{color:var(--danger)}
+.flow .tag{font-size:.72rem;color:var(--muted);margin-left:6px;font-weight:400}
+
+.cats{display:grid;gap:10px}
+.cat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:.9rem}
+.cat-row .name{display:flex;align-items:center;gap:8px;min-width:0}
+.cat-row .name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-row .amt{text-align:right;font-weight:600}
+.cat-row .bar{grid-column:1/-1;height:6px;border:0}
+.cat-row .pct{color:var(--muted);font-weight:400;font-size:.8rem;margin-left:6px}
+
+.veh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.veh{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:grid;gap:10px;width:100%}
+.veh-head{display:flex;align-items:center;gap:10px}
+.veh-head .vi{width:22px;height:22px;color:var(--fuel);flex:none;display:inline-flex}
+.veh-head b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.veh-head span{font-size:.78rem;color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.kv div{display:grid}
+.kv small{font-size:.75rem;color:var(--muted)}
+.kv strong{font-family:var(--f-display);font-weight:600;font-size:1.05rem}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+.chip.credit{border-style:dashed;border-color:var(--credit)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);border-style:solid}
+.chip.credit[aria-pressed="true"]{background:var(--credit);border-color:var(--credit);color:#fff}
+.chip .vi{display:inline-flex;width:18px;height:18px}
+.day{display:grid;gap:2px}
+.day-head{display:flex;justify-content:space-between;align-items:baseline;padding:4px 2px 6px;font-size:.85rem;color:var(--muted)}
+.day-head b{color:var(--fg);font-weight:600}
+.rows{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;width:100%;border:0;background:transparent;text-align:left;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row:hover{background:var(--surface-2)}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:700;font-size:.72rem;color:#fff;line-height:1}
+.ic svg{width:18px;height:18px}
+.row .txt{flex:1;min-width:0;display:grid}
+.row .txt b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .txt small{color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .amt{font-weight:600;white-space:nowrap}
+.row.fuel .amt{color:var(--fuel)}
+.row.inc .amt,.row.sav .amt{color:var(--income)}
+.row.cred .amt{color:var(--credit)}
+.tagc{color:var(--credit);font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.stat small{display:block;font-size:.78rem;color:var(--muted)}
+.stat strong{font-family:var(--f-display);font-size:1.3rem;font-weight:700}
+.stat em{font-style:normal;font-size:.78rem;color:var(--muted);margin-left:3px}
+.stat .foot{display:block;font-size:.75rem;color:var(--muted)}
+@media (min-width:560px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.odo{display:inline-flex;gap:2px;font-family:var(--f-display);font-weight:600;font-size:.82rem}
+.odo i{font-style:normal;background:var(--fg);color:var(--bg);border-radius:3px;width:1.15em;text-align:center;line-height:1.5}
+.odo i.z{opacity:.35}
+.fill-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;color:var(--muted);align-items:center}
+.eff{color:var(--accent);font-weight:600}
+.spark svg{display:block;width:100%;height:auto}
+.spark .ln{fill:none;stroke:var(--accent);stroke-width:2}
+.spark .ar{fill:var(--accent-soft)}
+.spark .pt{fill:var(--accent)}
+.spark text{fill:var(--muted);font-size:10px;font-family:var(--f-body)}
+
+.empty{display:grid;gap:8px;justify-items:start;padding:20px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.92rem}
+.empty b{color:var(--fg);font-family:var(--f-display);font-weight:600;font-size:1.05rem}
+
+.frow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.frow:first-child{border-top:0}
+.check{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;padding:0;color:transparent}
+.check svg{width:18px;height:18px}
+.check.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.frow .main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;min-width:0}
+.frow .txt{flex:1;min-width:0;display:grid}
+.frow .txt b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .sub{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.8rem;color:var(--muted)}
+.frow .amt{font-weight:600;white-space:nowrap;text-align:right}
+.frow .amt small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+.frow.paid .txt b{color:var(--muted)}
+.pill{font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.late{background:var(--danger-soft);border-color:transparent;color:var(--danger);font-weight:600}
+.pill.soon{background:var(--fuel-soft);border-color:transparent;color:var(--fuel);font-weight:600}
+.pill.done{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.pill.var{background:var(--fixed-soft);border-color:transparent;color:var(--fixed)}
+.pill.cred{background:var(--credit-soft);border-color:transparent;color:var(--credit)}
+.link-btn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-align:left;justify-self:start}
+.sec-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 -6px}
+.sec-row .sec-title{margin:0}
+.alert{border-left:4px solid var(--danger)}
+.alert.soon{border-left-color:var(--fuel)}
+.note-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;font-size:.88rem}
+.drop-list{display:grid;gap:4px;font-size:.88rem}
+.drop-list div{display:flex;justify-content:space-between;gap:12px}
+.drop-list b{color:var(--income);white-space:nowrap}
+
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.actions .wrap{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn svg{width:19px;height:19px;flex:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.fuel{background:var(--fuel);border-color:var(--fuel);color:#fff}
+.btn.danger{color:var(--danger);border-color:var(--danger);background:transparent}
+.btn.danger.armed{background:var(--danger);color:#fff}
+.btn.small{padding:6px 12px;font-size:.88rem;border-radius:10px}
+.btn.block{flex:1;min-width:0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(8,16,14,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+@media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:18px;max-height:88vh}}
+.sheet-head{display:flex;align-items:center;gap:10px}
+.sheet-head h2{flex:1;margin:0;font-family:var(--f-display);font-weight:700;font-size:1.25rem;min-width:0}
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.field>.lbl{font-size:.82rem;color:var(--muted);font-weight:500}
+.inp{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px;min-width:0}
+.inp:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.amount-inp{font-family:var(--f-display);font-weight:700;font-size:2rem;padding:8px 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>*{min-width:0}
+.three{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:10px}
+.three>*{min-width:0}
+@media (max-width:420px){.three{grid-template-columns:1fr 1fr}.three>:first-child{grid-column:1/-1}}
+.cat-chip{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 11px;font-size:.88rem;display:inline-flex;align-items:center;gap:7px}
+.cat-chip[aria-pressed="true"]{border-color:var(--fg);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--fg)}
+.sheet-foot{display:flex;gap:10px;flex-wrap:wrap}
+.hint{font-size:.8rem;color:var(--muted)}
+.warn-txt{font-size:.82rem;color:var(--danger)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:.92rem}
+.toggle input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.edit-box{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.line-item{display:grid;grid-template-columns:minmax(0,2fr) 60px minmax(0,1fr) 34px;gap:6px;align-items:center}
+.line-item .icon-btn{width:34px;height:34px}
+.mini-list{display:grid;gap:4px;font-size:.85rem}
+.mini-list div{display:flex;justify-content:space-between;gap:10px;color:var(--muted)}
+.mini-list b{color:var(--fg);font-weight:500}
+
+.pump{background:var(--lcd-bg);border-radius:14px;padding:14px;display:grid;gap:8px;border:1px solid var(--lcd-line)}
+.pump-row{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:10px;border-bottom:1px dashed var(--lcd-line);padding-bottom:8px}
+.pump-row:last-of-type{border-bottom:0;padding-bottom:0}
+.pump-row label{color:var(--lcd-dim);font-size:.78rem;line-height:1.25}
+.pump-row label b{display:block;color:var(--lcd-fg);font-family:var(--f-display);font-size:.9rem;letter-spacing:.06em}
+.pump-row input{background:transparent;border:0;color:var(--lcd-fg);font-family:var(--f-display);font-weight:600;font-size:1.9rem;text-align:right;width:100%;min-width:0;font-variant-numeric:tabular-nums;letter-spacing:.04em;padding:0}
+.pump-row input::placeholder{color:var(--lcd-dim)}
+.pump-row input:focus{outline:none;text-shadow:0 0 12px rgba(166,242,205,.45)}
+.pump-row.main input{font-size:2.3rem}
+.pump-note{color:var(--lcd-dim);font-size:.75rem}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+@media (max-width:380px){.actions .btn{padding:11px 8px;font-size:.9rem}.tabs button{font-size:.84rem}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">สมุดรายจ่ายและน้ำมัน<small id="status" class="status"><span class="dot"></span><span id="status-txt">กำลังเปิดข้อมูล…</span></small></div>
+      <button class="icon-btn" id="btn-settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div class="month">
+      <button class="icon-btn" id="m-prev" aria-label="เดือนก่อน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="label" id="m-label"></div>
+      <button class="icon-btn" id="m-next" aria-label="เดือนถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-overview" data-tab="overview">ภาพรวม</button>
+      <button role="tab" id="tab-fixed" data-tab="fixed">ค่าประจำ</button>
+      <button role="tab" id="tab-list" data-tab="list">รายการ</button>
+      <button role="tab" id="tab-sav" data-tab="sav">ออม</button>
+      <button role="tab" id="tab-car" data-tab="car">รถ</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<div class="actions"><div class="wrap">
+  <button class="btn primary block" id="add-exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>รายจ่าย</button>
+  <button class="btn block" id="add-inc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>รายรับ</button>
+  <button class="btn fuel block" id="add-fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 9h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>น้ำมัน</button>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= constants ================= */
+const TH_M=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const TH_MS=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const TH_D=["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."];
+const DEFAULT_CATS=["ค่าอาหาร","เครื่องดื่ม/ขนม","ของใช้ในบ้าน","ซื้อของให้ตัวเอง","ค่าใช้จ่ายในครอบครัว","ค่าเดินทาง","สุขภาพ/ยา","กีฬา/บันเทิง","ให้ผู้อื่น/ทำบุญ","ซ่อมแซมบ้าน","ภาษี/ค่าธรรมเนียม","การศึกษา","สัตว์เลี้ยง","การลงทุน","อื่นๆ"];
+const INCOME_GROUPS=["เงินเดือนหลัก","OT/โบนัส","รายได้เสริม","ฟรีแลนซ์","เงินปันผล/ดอกเบี้ย","ขายของ","อื่นๆ"];
+const CASH_PAYS=["เงินสด","โอน/QR","7-11","หักบัญชี"];
+const FUELS=["ดีเซล B7","ดีเซล B20","ดีเซลพรีเมียม","แก๊สโซฮอล์ 91","แก๊สโซฮอล์ 95","แก๊สโซฮอล์ E20","แก๊สโซฮอล์ E85","เบนซิน 95","อื่นๆ"];
+const FIX_KINDS=[
+  {id:"house",name:"ค่าบ้าน/ค่าเช่า",ab:"บ้าน"},{id:"car",name:"ค่างวดรถ",ab:"รถ"},
+  {id:"water",name:"ค่าน้ำ",ab:"น้ำ"},{id:"power",name:"ค่าไฟฟ้า",ab:"ไฟ"},
+  {id:"phone",name:"โทรศัพท์/อินเทอร์เน็ต",ab:"โทร"},{id:"card",name:"บัตรเครดิต/Pay Later",ab:"บัตร"},
+  {id:"loan",name:"สินเชื่อ/ผ่อนของ",ab:"ผ่อน"},{id:"insure",name:"ประกัน",ab:"ปก."},
+  {id:"other",name:"อื่นๆ",ab:"อื่น"}
+];
+const FK=Object.fromEntries(FIX_KINDS.map(k=>[k.id,k]));
+const INSTALL_KINDS=["car","loan"];
+const DEFAULT_SETTINGS={budget:0,salary:0,payday:0,categories:DEFAULT_CATS.slice(),fixedItems:[],annualItems:[],payMethods:null,accounts:[],reminders:[],vehicles:[{id:"car",name:"รถของฉัน",fuel:""}]};
+const ICON={
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h11l3 5h2v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M5 12h14"/></svg>',
+  moto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M8.5 16.5h5l3-6h-4l-2 3H7M15 6h2l1.5 4.5"/></svg>',
+  pump:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 9h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>',
+  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  piggy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a6 5 0 0 1 11-3h2l1 2 2 1v3h-2l-1 3h-2v2h-3v-2H9v2H6v-3a5 5 0 0 1-1-5z"/><path d="M12 7V5"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){
+  const el=document.createElement(tag);
+  if(props) for(const k in props){
+    const v=props[k]; if(v==null||v===false) continue;
+    if(k==="class") el.className=v;
+    else if(k==="html") el.innerHTML=v; // static icon strings only
+    else if(k.startsWith("on")) el.addEventListener(k.slice(2),v);
+    else if(k==="style") el.style.cssText=v;
+    else el.setAttribute(k,v===true?"":v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; el.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return el;
+}
+const icon=(name,cls)=>h("span",{class:cls||"vi",html:ICON[name]||ICON.car,"aria-hidden":"true"});
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+const parseD=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const today=()=>ymd(new Date());
+const monthLabel=m=>{const[y,mo]=m.split("-").map(Number);return TH_M[mo-1]+" "+(y+543)};
+const monthShort=m=>{const[y,mo]=m.split("-").map(Number);return TH_MS[mo-1]+" "+String(y+543).slice(2)};
+const dayLabel=s=>{const d=parseD(s);return TH_D[d.getDay()]+" "+d.getDate()+" "+TH_MS[d.getMonth()]+" "+String(d.getFullYear()+543).slice(2)};
+const dayShort=s=>{const d=parseD(s);return d.getDate()+" "+TH_MS[d.getMonth()]};
+const dayMid=s=>{const d=parseD(s);return d.getDate()+" "+TH_MS[d.getMonth()]+" "+String(d.getFullYear()+543).slice(2)};
+const daysIn=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo,0).getDate()};
+const shiftMonth=(m,k)=>{const[y,mo]=m.split("-").map(Number);return ym(new Date(y,mo-1+k,1))};
+const monthsBetween=(a,b)=>{const[y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number);return(y2-y1)*12+(m2-m1)};
+const addMonths=(s,n)=>{const[y,mo,d]=s.split("-").map(Number);const last=new Date(y,mo-1+n+1,0).getDate();return ymd(new Date(y,mo-1+n,Math.min(d,last)))};
+const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const fmt=(n,d=2)=>Number(n||0).toLocaleString("th-TH",{minimumFractionDigits:0,maximumFractionDigits:d});
+const baht=n=>"฿"+fmt(n);
+const r2=x=>Math.round(x*100)/100;
+/* accepts "25000+1500" like an Excel cell */
+function num(v){
+  const s=String(v==null?"":v).replace(/,/g,"").replace(/\s/g,"").replace(/^=/,"");
+  if(!s) return NaN;
+  if(!/^[-+]?[\d.]+([-+][\d.]+)*$/.test(s)) return NaN;
+  const parts=s.match(/[-+]?[\d.]+/g);let t=0;
+  for(const p of parts){const x=parseFloat(p);if(!isFinite(x))return NaN;t+=x}
+  return t;
+}
+const DL={save:async({filename,data})=>{
+  const type=/\.json$/.test(filename)?"application/json":/\.csv$/.test(filename)?"text/csv;charset=utf-8":/\.xlsx$/.test(filename)?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/octet-stream";
+  const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));
+  const a=document.createElement("a");a.href=url;a.download=filename;a.rel="noopener";document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);return{status:"saved"}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sum=(arr,f)=>arr.reduce((s,x)=>s+(+f(x)||0),0);
+function toast(msg){const t=h("div",{class:"toast",role:"status"},msg);document.body.append(t);setTimeout(()=>t.remove(),2800)}
+function catColor(name){const cats=state.settings.categories||DEFAULT_CATS;let i=cats.indexOf(name);if(i<0){i=0;for(const ch of String(name))i=(i*31+ch.charCodeAt(0))>>>0}return"var(--p"+(i%10)+")"}
+const abbr=s=>{const t=String(s||"?").replace(/^ค่า/,"");return t.slice(0,2)};
+
+/* ================= state ================= */
+const emptyMonth=()=>({expenses:[],income:[],fixed:{}});
+const state={month:ym(new Date()),tab:"overview",filter:"all",vid:null,
+  monthDoc:emptyMonth(),monthReady:false,
+  garage:{fuel:[],service:[]},funds:{saved:{},spend:[]},savings:{entries:[]},
+  settings:null,suggest:{},readOnly:false};
+function defaultPayMethods(s){
+  const list=CASH_PAYS.map(n=>({name:n,credit:false,billId:""}));
+  const cards=(s.fixedItems||[]).filter(i=>i.kind==="card");
+  if(cards.length)cards.forEach(c=>list.push({name:c.name,credit:true,billId:c.id}));
+  else list.push({name:"บัตรเครดิต",credit:true,billId:""});
+  return list;
+}
+function normMonth(d){d=d||{};return{expenses:Array.isArray(d.expenses)?d.expenses:[],income:Array.isArray(d.income)?d.income:[],fixed:d.fixed&&typeof d.fixed==="object"?d.fixed:{}}}
+function normGarage(d){d=d||{};return{fuel:Array.isArray(d.fuel)?d.fuel:[],service:Array.isArray(d.service)?d.service:[]}}
+function normFunds(d){d=d||{};return{saved:d.saved&&typeof d.saved==="object"?d.saved:{},spend:Array.isArray(d.spend)?d.spend:[]}}
+function normSavings(d){d=d||{};return{entries:Array.isArray(d.entries)?d.entries:[]}}
+function normSettings(s){const o=Object.assign(clone(DEFAULT_SETTINGS),s||{});
+  if(!Array.isArray(o.vehicles)||!o.vehicles.length)o.vehicles=clone(DEFAULT_SETTINGS.vehicles);
+  if(!Array.isArray(o.categories)||!o.categories.length)o.categories=DEFAULT_CATS.slice();
+  ["fixedItems","annualItems","accounts","reminders"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  if(!Array.isArray(o.payMethods)||!o.payMethods.length)o.payMethods=defaultPayMethods(o);
+  return o}
+state.settings=normSettings(null);
+const NORM={settings:normSettings,garage:normGarage,funds:normFunds,savings:normSavings};
+const vehicles=()=>state.settings.vehicles;
+const vehById=id=>vehicles().find(v=>v.id===id);
+const accounts=()=>state.settings.accounts;
+const accById=id=>accounts().find(a=>a.id===id);
+
+/* ================= storage ================= */
+const LKEY="expense-share-v1";
+function makeLocal(){
+  let data={months:{},garage:null,funds:null,savings:null,settings:null};
+  try{const raw=localStorage.getItem(LKEY);if(raw)data=Object.assign(data,JSON.parse(raw));}catch(e){}
+  let ok=true;try{localStorage.setItem(LKEY+"-t","1");localStorage.removeItem(LKEY+"-t")}catch(e){ok=false}
+  const subs={};let month=null;
+  let warned=false;const persist=()=>{try{localStorage.setItem(LKEY,JSON.stringify(data))}catch(e){if(!warned){warned=true;toast("เบราว์เซอร์นี้ไม่ยอมให้บันทึกข้อมูล ลองปิดโหมดส่วนตัว")}}};
+  const emit=k=>{if(k==="month"){subs.month&&subs.month(data.months[month]||null)}else subs[k]&&subs[k](data[k])};
+  return{kind:"local",ok,
+    hasData:()=>Object.keys(data.months||{}).some(k=>{const d=data.months[k];return d&&((d.expenses||[]).length||(d.income||[]).length||Object.keys(d.fixed||{}).length)})||!!(data.garage&&data.garage.fuel&&data.garage.fuel.length)||!!(data.settings&&data.settings.fixedItems&&data.settings.fixedItems.length),
+    watchMonth(m,cb){month=m;subs.month=cb;emit("month")},
+    watchDoc(name,cb){subs[name]=cb;emit(name)},
+    async getMonth(m){return data.months[m]?clone(data.months[m]):null},
+    async listMonths(){return clone(data.months)},
+    async setMonth(m,d){data.months[m]=clone(d);persist();if(m===month)emit("month")},
+    async setDoc(name,d){data[name]=clone(d);persist();emit(name)}
+  };
+}
+let backend=null;
+function setStatus(kind,txt){const s=$("#status");s.className="status "+kind;$("#status-txt").textContent=txt}
+
+/* one write at a time, each from the latest copy */
+let queue=Promise.resolve();
+function enqueue(fn){const p=queue.then(fn);queue=p.catch(()=>{});return p}
+async function guarded(fn){
+  try{await fn();return true}
+  catch(e){
+    const code=e&&e.code;
+    if(code==="invalid_argument"&&backend.kind==="cloud"){state.readOnly=true;toast("บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนข้อมูล");return false}
+    if(code==="quota_exceeded"){toast("พื้นที่เก็บข้อมูลเต็ม");return false}
+    await new Promise(r=>setTimeout(r,400+Math.random()*600));
+    try{await fn();return true}catch(e2){toast("บันทึกไม่สำเร็จ ลองอีกครั้ง");return false}
+  }
+}
+function mutateMonth(m,fn,okMsg){
+  if(state.readOnly){toast("บัญชีนี้ดูได้อย่างเดียว");return Promise.resolve(false)}
+  return enqueue(async()=>{
+    let d;
+    if(m===state.month&&state.monthReady)d=clone(state.monthDoc);
+    else{try{d=normMonth(await backend.getMonth(m))}catch(e){toast("เปิดข้อมูลเดือนนั้นไม่ได้");return false}}
+    fn(d);
+    const ok=await guarded(()=>backend.setMonth(m,d));
+    if(ok){if(m===state.month){state.monthDoc=d;render()}if(okMsg)toast(okMsg)}
+    return ok;
+  });
+}
+function mutateDoc(name,fn,okMsg){
+  if(state.readOnly){toast("บัญชีนี้ดูได้อย่างเดียว");return Promise.resolve(false)}
+  return enqueue(async()=>{
+    const d=clone(state[name]);fn(d);
+    const ok=await guarded(()=>backend.setDoc(name,d));
+    if(ok){state[name]=NORM[name](d);render();if(okMsg)toast(okMsg)}
+    return ok;
+  });
+}
+
+/* ================= calculations ================= */
+const md=()=>state.monthDoc;
+const fixedItems=()=>state.settings.fixedItems;
+const annualItems=()=>state.settings.annualItems;
+const inMonth=(arr,m)=>arr.filter(x=>x.date&&x.date.slice(0,7)===m);
+const fuelMonth=m=>inMonth(state.garage.fuel,m);
+const serviceMonth=m=>inMonth(state.garage.service,m);
+const savingsMonth=m=>inMonth(state.savings.entries,m);
+const payMethods=()=>state.settings.payMethods;
+const payInfo=name=>name?payMethods().find(p=>p.name===name)||null:null;
+const isCredit=r=>r.credit===true||(r.credit==null&&!!(payInfo(r.pay)||{}).credit);
+const creditFlag=pay=>!!(payInfo(pay)||{}).credit;
+const billName=id=>{const f=fixedItems().find(x=>x.id===id);return f?f.name:""};
+
+function dueDateOf(it,m){const dd=+it.dueDay||0;return dd?m+"-"+pad(Math.min(dd,daysIn(m))):""}
+function activeFixed(m){return fixedItems().filter(it=>(!it.from||it.from<=m)&&(!it.until||it.until>=m))}
+function fixedSummary(m,doc){
+  const items=activeFixed(m),paid=(doc||md()).fixed||{};
+  const pd=+state.settings.payday||0;
+  const rows=items.map((it,i)=>({it,rec:paid[it.id]||null,due:dueDateOf(it,m),i}));
+  Object.keys(paid).forEach(id=>{if(!items.find(x=>x.id===id)){const p=paid[id];rows.push({it:{id,name:p.name||"รายการที่ลบแล้ว",kind:p.kind||"other",amount:p.amount},rec:p,due:"",i:999,orphan:true})}});
+  const key=r=>{if(!r.due)return 100+r.i/1000;const d=+r.due.slice(8);return(pd?((d-pd+31)%31):d)+r.i/1000};
+  rows.sort((a,b)=>key(a)-key(b));
+  let paidT=0,expected=0,nPaid=0,estimated=0;
+  rows.forEach(r=>{if(r.rec){paidT+=+r.rec.amount||0;nPaid++}else{expected+=+r.it.amount||0;if(r.it.variable)estimated++}});
+  return{rows,paid:paidT,remaining:expected,total:paidT+expected,estimated,nPaid,n:rows.length};
+}
+function dueState(r,m){
+  if(r.rec)return{cls:"done",txt:"จ่ายแล้ว"+(r.rec.date?" "+dayShort(r.rec.date):"")};
+  const cur=ym(new Date()),t=today();
+  if(!r.due)return m<cur?{cls:"late",txt:"ยังไม่ได้ติ๊กจ่าย"}:{cls:"",txt:"ยังไม่จ่าย"};
+  if(m<cur)return{cls:"late",txt:"ค้างจ่าย"};
+  if(m===cur){
+    if(r.due<t)return{cls:"late",txt:"เลยกำหนด "+dayShort(r.due)};
+    const diff=daysBetween(t,r.due);
+    if(diff===0)return{cls:"soon",txt:"ครบกำหนดวันนี้"};
+    if(diff<=3)return{cls:"soon",txt:"อีก "+diff+" วัน"};
+  }
+  return{cls:"",txt:"ครบ "+dayShort(r.due)};
+}
+/* card swipes this month, grouped by the bill they will appear on */
+function creditByBill(m,doc){
+  const out={};const add=(r,a)=>{if(!isCredit(r))return;const p=payInfo(r.pay);const k=p&&p.billId?p.billId:"_";out[k]=(out[k]||0)+(+a||0)};
+  (doc||md()).expenses.forEach(e=>add(e,e.amount));
+  fuelMonth(m).filter(f=>!f.reimb).forEach(f=>add(f,f.amount));
+  serviceMonth(m).filter(s=>!s.reimb).forEach(s=>add(s,s.total));
+  return out;
+}
+/* annual funds */
+const savedRec=(m,id)=>(state.funds.saved[m]||{})[id]||null;
+function annualSetFor(m){return sum(annualItems(),a=>{const r=savedRec(m,a.id);return r?r.amount:a.monthly})}
+function fundBalance(id){
+  let s=0;for(const m in state.funds.saved){const r=state.funds.saved[m]&&state.funds.saved[m][id];if(r)s+=+r.amount||0}
+  return s-sum(state.funds.spend.filter(x=>x.itemId===id),x=>x.amount);
+}
+function annualStatus(a,m){
+  if(!+a.dueMonth)return null;
+  const saved=savedRec(m,a.id),bal=fundBalance(a.id);
+  let n=(+a.dueMonth-+m.slice(5)+12)%12;
+  const lastSpend=state.funds.spend.filter(x=>x.itemId===a.id).map(x=>x.date.slice(0,7)).sort().pop();
+  if(lastSpend&&monthsBetween(lastSpend,shiftMonth(m,n))<3)n+=12;
+  const contrib=Math.max(0,n-(saved?1:0));
+  const proj=bal+(+a.monthly||0)*contrib;
+  const dueTxt=n===0?"ครบเดือนนี้":n>=12?"จ่ายแล้วรอบนี้ · รอบหน้า "+TH_MS[a.dueMonth-1]:"ครบ "+TH_MS[a.dueMonth-1]+" (อีก "+n+" เดือน)";
+  if(proj+0.5>=+a.yearly)return{dueTxt,cls:"done",txt:"เงินพอ"};
+  const short=+a.yearly-proj;
+  return{dueTxt,cls:n<=2?"late":"soon",txt:"ขาด "+baht(short),hint:contrib?"ควรกันเดือนละ "+baht(Math.ceil((+a.yearly-bal)/contrib)):"ต้องใช้เงินส่วนอื่นเติม"};
+}
+/* savings */
+const signedSav=e=>e.dir==="out"?-(+e.amount||0):(+e.amount||0);
+function accountBalance(id){const a=accById(id);return(+(a&&a.opening)||0)+sum(state.savings.entries.filter(e=>e.account===id),signedSav)}
+function totalSavings(){return sum(accounts(),a=>+a.opening||0)+sum(state.savings.entries,signedSav)}
+
+function monthTotals(m,doc){
+  doc=doc||md();
+  const ex=doc.expenses,inc=doc.income,fm=fuelMonth(m),sv=serviceMonth(m);
+  const own=fm.filter(f=>!f.reimb),ownS=sv.filter(s=>!s.reimb);
+  const exCash=sum(ex.filter(e=>!isCredit(e)),e=>e.amount),exCredit=sum(ex.filter(isCredit),e=>e.amount);
+  const fuelCash=sum(own.filter(f=>!isCredit(f)),f=>f.amount),fuelCredit=sum(own.filter(isCredit),f=>f.amount);
+  const svcCash=sum(ownS.filter(s=>!isCredit(s)),s=>s.total),svcCredit=sum(ownS.filter(isCredit),s=>s.total);
+  const sm=savingsMonth(m),dep=sum(sm.filter(s=>s.dir!=="out"),s=>s.amount),wd=sum(sm.filter(s=>s.dir==="out"),s=>s.amount);
+  const dailyCash=exCash+fuelCash+svcCash,credit=exCredit+fuelCredit+svcCredit;
+  return{exCash,exCredit,fuelCash,fuelCredit,svcCash,svcCredit,fuel:fuelCash+fuelCredit,svc:svcCash+svcCredit,
+    fuelReimb:sum(fm.filter(f=>f.reimb),f=>f.amount),dailyCash,credit,consumption:dailyCash+credit,
+    dep,wd,savNet:dep-wd,incT:sum(inc,i=>i.amount),incEstimated:!inc.length&&+state.settings.salary>0,annualSet:annualSetFor(m)};
+}
+/* fuel: same method as the workbook — each fill's liters cover the distance to the next fill */
+function fuelStats(vid){
+  const fills=state.garage.fuel.filter(f=>f.vid===vid);
+  const s=fills.filter(f=>f.odo>0).sort((a,b)=>a.odo-b.odo||a.date.localeCompare(b.date));
+  const seg={};const series=[];let km=0,L=0,pKm=0,pB=0;
+  for(let i=1;i<s.length;i++){
+    const prev=s[i-1],f=s[i],d=f.odo-prev.odo;
+    if(d<=0||!(prev.liters>0))continue;
+    const sg={km:d,kmpl:d/prev.liters,bpk:prev.amount/d,personal:!prev.reimb,date:f.date};
+    seg[f.id]=sg;km+=d;L+=prev.liters;if(sg.personal){pKm+=d;pB+=+prev.amount||0}
+    series.push({date:f.date,v:sg.kmpl});
+  }
+  return{seg,series,kmpl:L?km/L:null,bpk:pKm?pB/pKm:null,km,lastOdo:s.length?s[s.length-1].odo:null,fills};
+}
+function travelMonth(vid,m){
+  const st=fuelStats(vid);let km=0,L=0,pKm=0,pB=0;
+  for(const id in st.seg){const g=st.seg[id];if(g.date.slice(0,7)!==m)continue;km+=g.km;L+=g.km/g.kmpl;if(g.personal){pKm+=g.km;pB+=g.bpk*g.km}}
+  const fm=fuelMonth(m).filter(f=>f.vid===vid);
+  return{km,kmpl:L?km/L:null,bpk:pKm?pB/pKm:null,spent:sum(fm.filter(f=>!f.reimb),f=>f.amount),reimb:sum(fm.filter(f=>f.reimb),f=>f.amount),liters:sum(fm,f=>f.liters),n:fm.length};
+}
+function vehicleOdo(vid){
+  let o=0;state.garage.fuel.forEach(f=>{if(f.vid===vid&&+f.odo>o)o=+f.odo});
+  state.garage.service.forEach(s=>{if(s.vid===vid&&+s.odo>o)o=+s.odo});return o;
+}
+/* maintenance reminders: last done = manual entry or latest service item matching the keyword */
+function reminderStatus(r){
+  const kw=String(r.keyword||r.name||"").trim().toLowerCase();
+  const cands=[];
+  if(+r.lastOdo||r.lastDate)cands.push({odo:+r.lastOdo||0,date:r.lastDate||"",src:"manual"});
+  if(kw)state.garage.service.forEach(s=>{if(s.vid===r.vid&&(s.items||[]).some(x=>String(x.name).toLowerCase().includes(kw)))cands.push({odo:+s.odo||0,date:s.date,src:"service"})});
+  cands.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.odo-b.odo);
+  const last=cands.length?cands[cands.length-1]:null;
+  const cur=vehicleOdo(r.vid),t=today();
+  if(!last)return{last:null,cur,cls:"",txt:"ยังไม่มีประวัติ",sort:999999};
+  const kmLeft=+r.everyKm&&last.odo?last.odo+(+r.everyKm)-cur:null;
+  const dueDate=+r.everyMonths&&last.date?addMonths(last.date,+r.everyMonths):null;
+  const daysLeft=dueDate?daysBetween(t,dueDate):null;
+  const kmSoon=kmLeft!=null&&kmLeft<=Math.max(500,(+r.everyKm||0)*0.15);
+  const late=(kmLeft!=null&&kmLeft<0)||(daysLeft!=null&&daysLeft<0);
+  const soon=!late&&(kmSoon||(daysLeft!=null&&daysLeft<=30));
+  const parts=[];
+  if(kmLeft!=null)parts.push(kmLeft<0?"เลยรอบมา "+fmt(-kmLeft,0)+" กม.":"อีก "+fmt(kmLeft,0)+" กม.");
+  if(daysLeft!=null)parts.push(daysLeft<0?"เลยกำหนด "+(-daysLeft)+" วัน":daysLeft===0?"ครบวันนี้":"ครบ "+dayMid(dueDate));
+  const sortKey=Math.min(kmLeft!=null?kmLeft/50:99999,daysLeft!=null?daysLeft:99999);
+  return{last,cur,kmLeft,dueDate,daysLeft,cls:late?"late":soon?"soon":"",txt:parts.join(" · "),sort:sortKey};
+}
+const dueReminders=()=>state.settings.reminders.map(r=>({r,st:reminderStatus(r)})).filter(x=>x.st.cls==="late"||x.st.cls==="soon").sort((a,b)=>a.st.sort-b.st.sort);
+
+/* ================= views ================= */
+function render(){
+  $("#m-label").textContent=monthLabel(state.month);
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===state.tab)));
+  const v=$("#view");v.replaceChildren();
+  const fn={overview:viewOverview,fixed:viewFixed,list:viewList,sav:viewSavings,car:viewCar}[state.tab]||viewOverview;
+  v.append(...fn());
+}
+const emptyCard=(title,body,btn)=>h("div",{class:"empty"},h("b",null,title),h("span",null,body),btn||null);
+const kvItem=(k,v)=>h("div",null,h("small",null,k),h("strong",{class:"num"},v));
+
+function flowCard(m){
+  const t=monthTotals(m),fx=fixedSummary(m),an=annualItems();
+  const inc=t.incT||(t.incEstimated?+state.settings.salary:0);
+  if(!inc&&!fx.n)return null;
+  const afterFixed=inc-fx.total,left=afterFixed-t.annualSet-t.dailyCash-t.savNet;
+  const done=an.filter(a=>savedRec(m,a.id)).length;
+  const line=(label,val,cls,tag)=>h("div",{class:cls||""},h("span",null,label,tag?h("span",{class:"tag"},tag):null),h("span",{class:"num"},val));
+  return h("div",{class:"flow"},
+    line("รายรับ",baht(inc),"",t.incEstimated?"ประมาณจากเงินเดือนที่ตั้งไว้":(md().income.length>1?md().income.length+" รายการ":null)),
+    line("− ค่าใช้จ่ายประจำ",baht(fx.total),"neg",fx.nPaid<fx.n?"จ่ายแล้ว "+fx.nPaid+"/"+fx.n:null),
+    line("หลังหักค่าประจำ",baht(afterFixed),"sub"+(afterFixed<0?" bad":"")),
+    an.length?line("− กันเงินค่าใช้จ่ายรายปี",baht(t.annualSet),"neg","กันแล้ว "+done+"/"+an.length):null,
+    line("− ใช้จ่ายรายวัน + น้ำมัน + ซ่อมรถ",baht(t.dailyCash),"neg",t.credit?"ไม่รวมรูดบัตร "+baht(t.credit):null),
+    t.savNet?line(t.savNet>0?"− ลงทุน/ออม":"+ ถอนจากเงินออม",baht(Math.abs(t.savNet)),"neg"):null,
+    line(left<0?"ติดลบ":"คงเหลือ",baht(left),"res"+(left<0?" bad":"")));
+}
+
+function reminderAlert(){
+  const due=dueReminders();if(!due.length)return null;
+  return h("section",{class:"card alert"+(due.some(x=>x.st.cls==="late")?"":" soon"),style:"display:grid;gap:8px"},
+    h("div",{class:"sec-title",style:"margin:0"},"ถึงรอบดูแลรถ"),
+    due.map(({r,st})=>{const v=vehById(r.vid);return h("div",{class:"split",style:"justify-content:space-between"},
+      h("span",null,h("b",null,r.name),v?" · "+v.name:""),h("span",{class:"pill "+st.cls},st.txt))}),
+    h("button",{class:"link-btn",id:"ov-rem",onclick:()=>{state.vid=due[0].r.vid;state.tab="car";render()}},"ดูรายละเอียด →"));
+}
+
+function viewOverview(){
+  const m=state.month,isNow=m===ym(new Date()),nd=daysIn(m);
+  const t=monthTotals(m),fx=fixedSummary(m);
+  const spent=t.dailyCash+fx.paid;
+  const daysElapsed=isNow?new Date().getDate():nd;
+  const tday=today();
+  const todayT=isNow?sum(md().expenses.filter(e=>e.date===tday),e=>e.amount)+sum(fuelMonth(m).filter(f=>f.date===tday&&!f.reimb),f=>f.amount):null;
+  const out=[];
+  if(!backend||!backend.hasData())out.push(startCard());else{const nb=backupNudge();if(nb)out.push(nb)}
+  const card=h("section",{class:"card summary"},
+    h("div",null,h("div",{class:"sec-title"},"จ่ายออกไปแล้ว"+(isNow?"เดือนนี้":"ทั้งเดือน")),
+      h("div",{class:"big num"},h("span",{class:"cur"},"฿"),fmt(spent))),
+    h("div",{class:"split"},
+      todayT!=null?h("span",null,"วันนี้ใช้ ",h("b",{class:"num"},baht(todayT))):null,
+      h("span",null,"ใช้จ่ายรายวันเฉลี่ย ",h("b",{class:"num"},baht(t.consumption/Math.max(1,daysElapsed))),"/วัน")),
+    h("div",{class:"split"},
+      h("span",{class:"legend"},h("i",{class:"sw",style:"background:var(--accent)"}),"รายจ่ายรายวัน ",h("b",{class:"num"},baht(t.exCash))),
+      h("span",{class:"legend"},h("i",{class:"sw",style:"background:var(--fuel)"}),"น้ำมัน ",h("b",{class:"num"},baht(t.fuelCash))),
+      t.svcCash?h("span",{class:"legend"},h("i",{class:"sw",style:"background:var(--p7)"}),"ซ่อมรถ ",h("b",{class:"num"},baht(t.svcCash))):null,
+      h("span",{class:"legend"},h("i",{class:"sw",style:"background:var(--fixed)"}),"ค่าประจำ ",h("b",{class:"num"},baht(fx.paid)))),
+    t.credit?h("div",{class:"note-box",style:"padding:10px 12px"},
+      h("span",{class:"legend"},h("i",{class:"sw",style:"background:var(--credit)"}),"รูดบัตร/จ่ายทีหลังเดือนนี้ ",h("b",{class:"num tagc"},baht(t.credit))),
+      h("span",{class:"hint"},"ยังไม่หักจากเงินคงเหลือ จะนับตอนติ๊กจ่ายบิลบัตรในค่าประจำ")):null);
+  const fl=flowCard(m);if(fl)card.append(fl);
+  else card.append(h("button",{class:"link-btn",id:"ov-setup",onclick:()=>openIncome(null)},"บันทึกรายรับเดือนนี้ เพื่อดูเงินคงเหลือ →"));
+  const bud=+state.settings.budget||0;
+  if(bud>0){
+    const p=t.consumption/bud,over=p>1;
+    card.append(h("div",{class:"budget"},
+      h("div",{class:"split"},h("span",null,"งบใช้จ่ายรายวัน ",h("b",{class:"num"},baht(bud))," (รวมรูดบัตร)"),
+        h("span",null,over?"เกินงบ ":"เหลือ ",h("b",{class:"num",style:over?"color:var(--danger)":""},baht(Math.abs(bud-t.consumption))))),
+      h("div",{class:"bar"+(over?" over":"")},h("i",{style:"width:"+Math.min(100,p*100).toFixed(1)+"%"}))));
+  }
+  if(accounts().length||state.savings.entries.length)card.append(h("button",{class:"link-btn",id:"ov-sav",onclick:()=>{state.tab="sav";render()}},"เงินออม + ลงทุนสะสม "+baht(totalSavings())+" →"));
+  out.push(card);
+  const ra=reminderAlert();if(ra)out.push(ra);
+
+  if(fx.n){
+    const next=fx.rows.find(r=>!r.rec);const st=next?dueState(next,m):null;
+    out.push(h("section",{class:"card",style:"display:grid;gap:10px"},
+      h("div",{class:"sec-title",style:"margin:0"},"ค่าใช้จ่ายประจำ"),
+      h("div",{class:"split"},h("span",null,"จ่ายแล้ว ",h("b",{class:"num"},fx.nPaid+"/"+fx.n)," รายการ"),
+        h("span",null,"ยังต้องจ่าย ",h("b",{class:"num"},baht(fx.remaining)),fx.estimated?" (ประมาณ)":"")),
+      h("div",{class:"bar"},h("i",{style:"width:"+(fx.total?fx.paid/fx.total*100:0).toFixed(1)+"%;background:var(--fixed)"})),
+      next?h("div",{class:"split"},h("span",null,"ถัดไป: ",h("b",null,next.it.name)," ",baht(next.it.amount)),h("span",{class:"pill "+st.cls},st.txt)):h("span",{class:"pill done",style:"justify-self:start"},"จ่ายครบทุกรายการแล้ว"),
+      h("button",{class:"link-btn",id:"ov-fixed",onclick:()=>{state.tab="fixed";render()}},"ดูและติ๊กจ่ายค่าประจำ →")));
+  }else{
+    out.push(emptyCard("ยังไม่ได้ตั้งค่าใช้จ่ายประจำ","เช่น ค่าบ้าน ค่างวดรถ ค่าน้ำ ค่าไฟ บัตรเครดิต สินเชื่อ ตั้งครั้งเดียวแล้วติ๊กจ่ายได้ทุกเดือน",
+      h("button",{class:"btn",id:"ov-fixed-setup",onclick:()=>openFixedManage()},"ตั้งค่าใช้จ่ายประจำ")));
+  }
+
+  if(!md().expenses.length&&!fuelMonth(m).length){
+    out.push(emptyCard("ยังไม่มีรายจ่ายรายวันใน"+monthLabel(m),"กดปุ่ม รายจ่าย หรือ น้ำมัน ด้านล่างเพื่อเริ่มจด"));
+  }else{
+    out.push(h("section",{class:"card"},h("div",{class:"sec-title"},"ใช้จ่ายรายวัน (ไม่รวมค่าประจำ)"),dailyChart(m,nd,isNow)));
+    const by={};md().expenses.forEach(e=>{const c=e.cat||"อื่นๆ";by[c]=(by[c]||0)+(+e.amount||0)});
+    let rows=Object.entries(by).map(([k,v])=>({name:k,color:catColor(k),v}));
+    if(t.fuel>0)rows.push({name:"น้ำมันรถ",color:"var(--fuel)",v:t.fuel});
+    if(t.svc>0)rows.push({name:"ซ่อมบำรุงรถ",color:"var(--p7)",v:t.svc});
+    rows.sort((a,b)=>b.v-a.v);
+    if(rows.length>8){const rest=rows.slice(7);rows=rows.slice(0,7);rows.push({name:"หมวดอื่นอีก "+rest.length+" หมวด",color:"var(--p9)",v:sum(rest,x=>x.v)})}
+    const max=rows.length?rows[0].v:1;
+    out.push(h("section",{class:"card"},h("div",{class:"sec-title"},"รายจ่ายรายวันแยกหมวด (รวมรูดบัตร)"),
+      h("div",{class:"cats"},rows.map(r=>h("div",{class:"cat-row"},
+        h("span",{class:"name"},h("i",{class:"sw",style:"background:"+r.color}),h("span",null,r.name)),
+        h("span",{class:"amt num"},baht(r.v),h("span",{class:"pct"},(t.consumption?r.v/t.consumption*100:0).toFixed(0)+"%")),
+        h("div",{class:"bar"},h("i",{style:"width:"+(r.v/max*100).toFixed(1)+"%;background:"+r.color})))))));
+  }
+  out.push(h("div",{class:"sec-title",style:"margin:4px 0 -6px"},"รถของคุณ"));
+  out.push(h("div",{class:"veh-grid"},vehicles().map(v=>{
+    const st=fuelStats(v.id),tm=travelMonth(v.id,m);
+    const rem=dueReminders().filter(x=>x.r.vid===v.id);
+    return h("button",{class:"veh",id:"veh-card-"+v.id,onclick:()=>{state.vid=v.id;state.tab="car";render()}},
+      h("div",{class:"veh-head"},icon("pump"),h("b",null,v.name),rem.length?h("span",{class:"pill "+rem[0].st.cls},"ถึงรอบ "+rem.length):null),
+      h("div",{class:"kv"},
+        kvItem("ระยะทางเดือนนี้",tm.km?fmt(tm.km,0)+" กม.":"–"),kvItem("น้ำมันจ่ายเอง",baht(tm.spent)),
+        kvItem("อัตราเฉลี่ย",st.kmpl?fmt(st.kmpl,1)+" กม./ลิตร":"–"),kvItem("ค่าน้ำมัน/กม.",st.bpk?"฿"+fmt(st.bpk):"–")));
+  })));
+  return out;
+}
+
+function niceStep(x){if(x<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(x)));const f=x/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+function svgEl(W,H,label){const ns="http://www.w3.org/2000/svg";const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("role","img");svg.setAttribute("aria-label",label);
+  svg.add=(tag,attrs,txt)=>{const e=document.createElementNS(ns,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;svg.append(e);return e};return svg}
+function dailyChart(m,nd,isNow){
+  const ex=new Array(nd).fill(0),cr=new Array(nd).fill(0),fu=new Array(nd).fill(0);
+  const day=s=>+String(s).slice(8)-1;
+  md().expenses.forEach(e=>{const d=day(e.date);if(d>=0&&d<nd)(isCredit(e)?cr:ex)[d]+=+e.amount||0});
+  fuelMonth(m).forEach(f=>{if(f.reimb)return;const d=day(f.date);if(d>=0&&d<nd)(isCredit(f)?cr:fu)[d]+=+f.amount||0});
+  serviceMonth(m).forEach(s=>{if(s.reimb)return;const d=day(s.date);if(d>=0&&d<nd)(isCredit(s)?cr:fu)[d]+=+s.total||0});
+  const tot=ex.map((v,i)=>v+cr[i]+fu[i]);const max=Math.max(1,...tot);
+  const step=niceStep(max/3),top=Math.ceil(max/step)*step;
+  const W=nd*14+36,H=150,pl=34,pb=18,ch=H-pb-8,bw=9;
+  const svg=svgEl(W,H,"กราฟรายจ่ายรายวัน");
+  for(let v=0;v<=top+1e-9;v+=step){const y=8+ch-(v/top)*ch;svg.add("line",{x1:pl,x2:W,y1:y,y2:y,class:"grid"});svg.add("text",{x:pl-4,y:y+3,"text-anchor":"end"},v>=1000?fmt(v/1000,1)+"k":fmt(v,0))}
+  const td=isNow?new Date().getDate():-1;
+  for(let i=0;i<nd;i++){
+    const x=pl+4+i*14;let y=8+ch;
+    [[ex[i],"b-exp"],[cr[i],"b-cred"],[fu[i],"b-fuel"]].forEach(([v,c])=>{if(v>0){const hh=v/top*ch;y-=hh;svg.add("rect",{x,y,width:bw,height:hh,rx:2,class:c})}});
+    if(i===0||(i+1)%5===0||i+1===td)svg.add("text",{x:x+bw/2,y:H-4,"text-anchor":"middle",class:i+1===td?"today":""},String(i+1));
+  }
+  return h("div",{class:"chart-box"},svg,h("div",{class:"split",style:"margin-top:6px"},
+    h("span",{class:"legend"},h("i",{class:"sw",style:"background:var(--accent)"}),"เงินสด/โอน"),
+    h("span",{class:"legend"},h("i",{class:"sw",style:"background:var(--credit)"}),"รูดบัตร/จ่ายทีหลัง"),
+    h("span",{class:"legend"},h("i",{class:"sw",style:"background:var(--fuel)"}),"น้ำมัน/ซ่อมรถ")));
+}
+
+/* ---------- fixed tab ---------- */
+function viewFixed(){
+  const m=state.month,fx=fixedSummary(m),out=[];
+  if(!fx.n){
+    out.push(emptyCard("ยังไม่มีรายการค่าใช้จ่ายประจำ","ใส่รายการที่ต้องจ่ายทุกเดือนหลังเงินเดือนออก รายการที่ยอดเปลี่ยนทุกเดือน เช่น ค่าน้ำ ค่าไฟ บัตรเครดิต ใส่ยอดประมาณไว้แล้วแก้ตอนจ่ายได้",
+      h("button",{class:"btn primary",id:"fx-setup",onclick:()=>openFixedManage()},"เพิ่มรายการค่าประจำ")));
+  }else{
+    const swipes=creditByBill(m);
+    const card=h("section",{class:"card summary"},
+      h("div",null,h("div",{class:"sec-title"},"ค่าใช้จ่ายประจำ "+monthLabel(m)),
+        h("div",{class:"big num"},h("span",{class:"cur"},"฿"),fmt(fx.total))),
+      h("div",{class:"split"},
+        h("span",null,"จ่ายแล้ว ",h("b",{class:"num"},baht(fx.paid))," (",fx.nPaid+"/"+fx.n,")"),
+        h("span",null,"ยังต้องจ่าย ",h("b",{class:"num"},baht(fx.remaining)),fx.estimated?" รวมยอดประมาณ "+fx.estimated+" รายการ":"")),
+      h("div",{class:"bar"},h("i",{style:"width:"+(fx.total?fx.paid/fx.total*100:0).toFixed(1)+"%;background:var(--fixed)"})));
+    const fl=flowCard(m);if(fl)card.append(fl);
+    out.push(card);
+    out.push(h("div",{class:"rows"},fx.rows.map(r=>{
+      const st=dueState(r,m),k=FK[r.it.kind]||FK.other,sw=swipes[r.it.id];
+      const chk=h("button",{class:"check"+(r.rec?" on":""),id:"chk-"+r.it.id,"aria-label":(r.rec?"แก้ไขการจ่าย ":"ติ๊กว่าจ่ายแล้ว ")+r.it.name,html:ICON.check,
+        onclick:()=>{if(r.rec||r.it.variable||!(+r.it.amount>0))openFixedPay(r);else quickPay(r)}});
+      return h("div",{class:"frow"+(r.rec?" paid":"")},chk,
+        h("button",{class:"main",onclick:()=>openFixedPay(r)},
+          h("span",{class:"txt"},h("b",null,r.it.name),
+            h("span",{class:"sub"},h("span",{class:"pill "+st.cls},st.txt),!r.rec&&r.it.variable?h("span",{class:"pill var"},"ยอดไม่คงที่"):null,
+              sw?h("span",{class:"pill cred"},"รูดเดือนนี้ "+baht(sw)):null,
+              k.name+(r.it.until?" · ถึง "+monthShort(r.it.until):""))),
+          h("span",{class:"amt num"},r.rec?baht(r.rec.amount):baht(r.it.amount),
+            h("small",null,r.rec?(r.rec.pay||""):(r.it.variable?"ประมาณ":"ยอดประจำ")))));
+    })));
+    if(swipes._)out.push(h("div",{class:"hint"},"รูดบัตรที่ยังไม่ได้ผูกกับบิล "+baht(swipes._)+" · ผูกได้ที่ ตั้งค่า → ช่องทางจ่ายเงิน"));
+    out.push(h("button",{class:"btn",id:"fx-manage",style:"align-self:flex-start",onclick:()=>openFixedManage()},"จัดการรายการค่าประจำ / เงินเดือน"));
+    out.push(...viewDebt(m));
+  }
+  out.push(...viewAnnual());
+  return out;
+}
+async function quickPay(r){
+  const m=state.month,t=today();
+  const rec={amount:+r.it.amount,date:t.slice(0,7)===m?t:(r.due||""),pay:r.it.pay||"",note:"",name:r.it.name,kind:r.it.kind||"other"};
+  await mutateMonth(m,d=>{d.fixed[r.it.id]=rec},"จ่าย "+r.it.name+" "+baht(rec.amount)+" แล้ว");
+}
+function barChart(labels,values,ref,refLabel){
+  const n=labels.length,bw=16,gap=10,pl=40,pb=20,pt=14,H=170,W=pl+n*(bw+gap)+8,ch=H-pb-pt;
+  const max=Math.max(1,ref||0,...values);const step=niceStep(max/3),top=Math.ceil(max/step)*step;
+  const svg=svgEl(W,H,"กราฟค่าใช้จ่ายประจำล่วงหน้า");
+  for(let v=0;v<=top+1e-9;v+=step){const y=pt+ch-(v/top)*ch;svg.add("line",{x1:pl,x2:W,y1:y,y2:y,class:"grid"});svg.add("text",{x:pl-4,y:y+3,"text-anchor":"end"},v>=1000?fmt(v/1000,0)+"k":fmt(v,0))}
+  const every=n>18?3:n>12?2:1;
+  values.forEach((v,i)=>{const x=pl+4+i*(bw+gap),hh=v/top*ch;if(hh>0)svg.add("rect",{x,y:pt+ch-hh,width:bw,height:hh,rx:2,class:"b-fix"});
+    if(i%every===0)svg.add("text",{x:x+bw/2,y:H-5,"text-anchor":"middle"},labels[i])});
+  if(ref>0){const y=pt+ch-(ref/top)*ch;svg.add("line",{x1:pl,x2:W,y1:y,y2:y,class:"ref"});svg.add("text",{x:W-4,y:y-4,"text-anchor":"end",class:"ref-t"},refLabel+" "+fmt(ref,0))}
+  return h("div",{class:"chart-box"},svg);
+}
+function viewDebt(m){
+  const items=fixedItems(),out=[];if(!items.length)return out;
+  const lastUntil=items.reduce((a,i)=>i.until&&i.until>a?i.until:a,"");
+  let end=shiftMonth(m,11);if(lastUntil&&shiftMonth(lastUntil,1)>end)end=shiftMonth(lastUntil,1);
+  const n=Math.min(36,monthsBetween(m,end)+1);
+  const ms=Array.from({length:n},(_,k)=>shiftMonth(m,k));
+  const totals=ms.map(mm=>sum(activeFixed(mm),i=>i.amount));
+  const ref=+state.settings.salary||monthTotals(m).incT||0;
+  const paid=md().fixed||{};
+  const inst=items.filter(i=>i.until&&i.until>=m).sort((a,b)=>a.until.localeCompare(b.until));
+  const missing=items.filter(i=>!i.until&&INSTALL_KINDS.includes(i.kind));
+  const drops={};inst.forEach(i=>{const k=shiftMonth(i.until,1);(drops[k]=drops[k]||{amt:0,names:[]}).amt+=+i.amount||0;drops[k].names.push(i.name)});
+  out.push(h("div",{class:"sec-row"},h("div",{class:"sec-title"},"ภาระผ่อนล่วงหน้า"),h("button",{class:"link-btn",id:"debt-manage",onclick:()=>openFixedManage()},"ใส่งวดสุดท้าย")));
+  const card=h("section",{class:"card",style:"display:grid;gap:12px"},
+    h("div",{class:"hint"},"ค่าประจำรวมแต่ละเดือนข้างหน้า (รายการยอดไม่คงที่ใช้ยอดล่าสุด)"),
+    barChart(ms.map(x=>TH_MS[+x.slice(5)-1]),totals,ref,"เงินเดือน"));
+  const dk=Object.keys(drops).sort();
+  if(dk.length)card.append(h("div",{class:"drop-list"},dk.map(k=>h("div",null,h("span",null,"ตั้งแต่ "+monthLabel(k)+" · "+drops[k].names.join(", ")+" ครบ"),h("b",{class:"num"},"−"+baht(drops[k].amt)+"/เดือน")))));
+  if(inst.length)card.append(h("div",{class:"mini-list"},inst.map(i=>{const left=Math.max(0,monthsBetween(m,i.until)+1-(paid[i.id]?1:0));
+    return h("div",null,h("span",null,i.name+" · งวดสุดท้าย "+monthShort(i.until)+" · เหลือ "+left+" งวด"),h("b",{class:"num"},baht(left*(+i.amount||0))))})));
+  if(missing.length)card.append(h("div",{class:"note-box"},h("b",null,"ยังไม่ได้ใส่งวดสุดท้าย"),h("span",{class:"hint"},missing.map(i=>i.name).join(", ")),
+    h("span",{class:"hint"},"ใส่ช่อง \"ผ่อนถึงเดือน\" แล้วกราฟจะบอกว่าเดือนไหนภาระลดลงเท่าไหร่ และรายการจะหายเองเมื่อผ่อนครบ")));
+  out.push(card);
+  return out;
+}
+function viewAnnual(){
+  const m=state.month,items=annualItems(),out=[];
+  out.push(h("div",{class:"sec-row"},h("div",{class:"sec-title"},"ค่าใช้จ่ายรายปี · กันเงินทุกเดือน"),
+    h("button",{class:"link-btn",id:"an-manage",onclick:()=>openAnnualManage()},items.length?"แก้ไขรายการ":"เพิ่มรายการ")));
+  if(!items.length){
+    out.push(emptyCard("ยังไม่มีค่าใช้จ่ายรายปี","เช่น ประกันรถ+พ.ร.บ. ภาษีรถ ค่าส่วนกลาง ภาษีที่ดิน ล้างแอร์ เปลี่ยนน้ำมันเครื่อง แอปจะช่วยติดตามว่ากันเงินไว้แล้วเท่าไหร่"));
+    return out;
+  }
+  const plan=sum(items,a=>a.monthly),unsaved=items.filter(a=>!savedRec(m,a.id));
+  const done=sum(items.filter(a=>savedRec(m,a.id)),a=>savedRec(m,a.id).amount);
+  out.push(h("div",{class:"split",style:"padding:0 2px"},
+    h("span",null,"ปีละ ",h("b",{class:"num"},baht(sum(items,a=>a.yearly)))),
+    h("span",null,"กันเดือนนี้ ",h("b",{class:"num"},baht(done))," / ",baht(plan)),
+    h("span",null,"ยอดสะสมทั้งหมด ",h("b",{class:"num"},baht(sum(items,a=>fundBalance(a.id)))))));
+  if(unsaved.length){
+    const amt=sum(unsaved,a=>a.monthly);
+    const b=h("button",{class:"btn primary",id:"an-all",style:"align-self:flex-start"},"กันเงินรายปีทั้งหมด "+baht(amt)+" ("+unsaved.length+" รายการ)");
+    b.addEventListener("click",async()=>{b.disabled=true;const t=today(),dt=t.slice(0,7)===m?t:m+"-"+pad(daysIn(m));
+      await mutateDoc("funds",f=>{f.saved[m]=f.saved[m]||{};unsaved.forEach(a=>{f.saved[m][a.id]={amount:r2(+a.monthly||0),date:dt}})},"กันเงิน "+baht(amt)+" แล้ว");b.disabled=false});
+    out.push(b);
+  }
+  out.push(h("div",{class:"rows"},items.map(a=>{
+    const rec=savedRec(m,a.id),bal=fundBalance(a.id),as=annualStatus(a,m);
+    const chk=h("button",{class:"check"+(rec?" on":""),id:"an-chk-"+a.id,"aria-label":(rec?"แก้ไข ":"กันเงินเดือนนี้แล้ว ")+a.name,html:ICON.check,
+      onclick:()=>{if(rec)openAnnual(a);else saveFund(a,+a.monthly)}});
+    return h("div",{class:"frow"+(rec?" paid":"")},chk,
+      h("button",{class:"main",onclick:()=>openAnnual(a)},
+        h("span",{class:"txt"},h("b",null,a.name),
+          h("span",{class:"sub"},h("span",{class:"pill"+(rec?" done":"")},rec?"กันแล้ว "+baht(rec.amount):"ยังไม่กัน"),h("span",null,"สะสม "+baht(bal)),
+            h("span",null,as?as.dueTxt:"ยังไม่ระบุเดือนที่ครบ"),as?h("span",{class:"pill "+as.cls},as.txt):null),
+          as&&as.hint?h("small",{class:"hint"},as.hint):null),
+        h("span",{class:"amt num"},baht(a.monthly),h("small",null,"ปีละ "+baht(a.yearly)))));
+  })));
+  out.push(h("div",{class:"hint"},"ถึงรอบจ่ายจริง ให้เปิดรายการแล้วกด \"จ่ายจากเงินที่กันไว้\" ไม่ต้องจดเป็นรายจ่ายรายวันซ้ำ"));
+  return out;
+}
+function saveFund(a,amount){
+  const m=state.month,t=today();
+  return mutateDoc("funds",f=>{f.saved[m]=f.saved[m]||{};f.saved[m][a.id]={amount:r2(amount),date:t.slice(0,7)===m?t:m+"-"+pad(daysIn(m))}},"กันเงิน "+a.name+" "+baht(amount)+" แล้ว");
+}
+
+/* ---------- savings tab ---------- */
+function viewSavings(){
+  const m=state.month,accs=accounts(),t=monthTotals(m),out=[];
+  out.push(h("section",{class:"card summary"},
+    h("div",null,h("div",{class:"sec-title"},"เงินออม + ลงทุนสะสม"),h("div",{class:"big num"},h("span",{class:"cur"},"฿"),fmt(totalSavings()))),
+    h("div",{class:"split"},h("span",null,monthLabel(m)+" ฝาก/ลงทุน ",h("b",{class:"num"},baht(t.dep))),h("span",null,"ถอนออก ",h("b",{class:"num"},baht(t.wd)))),
+    h("div",{class:"hint"},"เงินที่ย้ายไปออมหรือลงทุนไม่นับเป็นรายจ่าย แต่หักออกจากเงินคงเหลือของเดือนนั้น"),
+    h("div",{class:"sheet-foot"},
+      h("button",{class:"btn primary block",id:"sav-add",onclick:()=>openSaving(null,{dir:"in"})},"+ ฝาก/ลงทุน"),
+      h("button",{class:"btn block",id:"sav-wd",onclick:()=>openSaving(null,{dir:"out"})},"ถอนออก"))));
+  out.push(h("div",{class:"sec-row"},h("div",{class:"sec-title"},"บัญชีและกองทุน"),h("button",{class:"link-btn",id:"acc-manage",onclick:()=>openAccountsManage()},accs.length?"แก้ไข":"เพิ่มบัญชี")));
+  if(!accs.length)out.push(emptyCard("ยังไม่มีบัญชี","เพิ่มบัญชีออมทรัพย์ กองทุน หรือหุ้น แล้วใส่ยอดตั้งต้น แอปจะคำนวณยอดคงเหลือแต่ละบัญชีให้"));
+  else{
+    const sm=savingsMonth(m);
+    out.push(h("div",{class:"rows"},accs.map(a=>{
+      const net=sum(sm.filter(e=>e.account===a.id),signedSav);
+      return h("button",{class:"row",id:"acc-"+a.id,onclick:()=>openSaving(null,{dir:"in",account:a.id})},
+        h("span",{class:"ic",style:"background:"+(a.kind==="invest"?"var(--p1)":"var(--income)")},abbr(a.name)),
+        h("span",{class:"txt"},h("b",null,a.name),h("small",null,(a.kind==="invest"?"ลงทุน":"เงินออม")+(net?" · เดือนนี้ "+(net>0?"+":"−")+baht(Math.abs(net)):""))),
+        h("span",{class:"amt num"},baht(accountBalance(a.id))));
+    })));
+  }
+  const list=savingsMonth(m).slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.t||0)-(a.t||0));
+  out.push(h("div",{class:"sec-title",style:"margin:6px 0 -6px"},"รายการเดือนนี้"));
+  if(!list.length)out.push(emptyCard("ยังไม่มีรายการ"+monthLabel(m),"กด + ฝาก/ลงทุน เมื่อโอนเงินเข้าบัญชีออมหรือซื้อกองทุน"));
+  else out.push(h("div",{class:"rows"},list.map(e=>rowFor(Object.assign({},e,{kind:"sav"})))));
+  return out;
+}
+
+/* ---------- list tab ---------- */
+function rowFor(item){
+  if(item.kind==="fixed"){
+    const k=FK[item.fkind]||FK.other;
+    return h("button",{class:"row",onclick:()=>{const r=fixedSummary(state.month).rows.find(x=>x.it.id===item.itemId);if(r)openFixedPay(r)}},
+      h("span",{class:"ic",style:"background:var(--fixed)"},k.ab),
+      h("span",{class:"txt"},h("b",null,item.name),h("small",null,"ค่าใช้จ่ายประจำ"+(item.pay?" · "+item.pay:"")+(item.note?" · "+item.note:""))),
+      h("span",{class:"amt num"},baht(item.amount)));
+  }
+  if(item.kind==="inc"){
+    const isFormula=item.note&&/^[\d.+\s-]+$/.test(item.note);
+    return h("button",{class:"row inc",onclick:()=>openIncome(item)},
+      h("span",{class:"ic",style:"background:var(--income)",html:ICON.up}),
+      h("span",{class:"txt"},h("b",null,item.note&&!isFormula?item.note:item.group),h("small",null,"รายรับ · "+item.group+(isFormula?" · "+item.note:""))),
+      h("span",{class:"amt num"},"+"+baht(item.amount)));
+  }
+  if(item.kind==="sav"){
+    const acc=accById(item.account),out=item.dir==="out";
+    return h("button",{class:"row sav",onclick:()=>openSaving(item)},
+      h("span",{class:"ic",style:"background:var(--income)",html:ICON.piggy}),
+      h("span",{class:"txt"},h("b",null,(out?"ถอน · ":"ฝาก/ลงทุน · ")+(acc?acc.name:"บัญชีที่ลบแล้ว")),h("small",null,item.note||"เงินออมและการลงทุน")),
+      h("span",{class:"amt num"},(out?"−":"+")+baht(item.amount)));
+  }
+  if(item.kind==="fuel"){
+    const v=vehById(item.vid),cr=isCredit(item);
+    return h("button",{class:"row fuel"+(cr?" cred":""),onclick:()=>openFuel(item)},
+      h("span",{class:"ic",style:"background:var(--fuel)",html:ICON.pump}),
+      h("span",{class:"txt"},h("b",null,"เติมน้ำมัน · "+(v?v.name:"รถที่ลบแล้ว")),
+        h("small",{class:"num"},fmt(item.liters)+" L × ฿"+fmt(item.ppl)+(item.reimb?" · เบิกบริษัท":"")+(item.pay?" · "+item.pay:"")+(cr?" · จ่ายทีหลัง":""))),
+      h("span",{class:"amt num"},baht(item.amount)));
+  }
+  if(item.kind==="svc"){
+    const v=vehById(item.vid),cr=isCredit(item);
+    return h("button",{class:"row fuel"+(cr?" cred":""),onclick:()=>openService(item)},
+      h("span",{class:"ic",style:"background:var(--p7)",html:ICON.wrench}),
+      h("span",{class:"txt"},h("b",null,"ซ่อมบำรุง · "+(v?v.name:"รถ")),h("small",null,(item.shop||"")+(item.items&&item.items.length?" · "+item.items.length+" รายการ":"")+(cr?" · จ่ายทีหลัง":""))),
+      h("span",{class:"amt num"},baht(item.total)));
+  }
+  const cr=isCredit(item);
+  return h("button",{class:"row"+(cr?" cred":""),onclick:()=>openExpense(item)},
+    h("span",{class:"ic",style:"background:"+catColor(item.cat)},abbr(item.cat)),
+    h("span",{class:"txt"},h("b",null,item.note||item.cat),h("small",null,item.cat+(item.pay?" · "+item.pay:"")+(cr?" · จ่ายทีหลัง":""))),
+    h("span",{class:"amt num"},baht(item.amount)));
+}
+function viewList(){
+  const m=state.month;
+  const all={
+    exp:md().expenses.map(e=>Object.assign({},e,{kind:"exp"})),
+    inc:md().income.map(e=>Object.assign({},e,{kind:"inc"})),
+    fixed:Object.entries(md().fixed).map(([id,p])=>Object.assign({},p,{kind:"fixed",fkind:p.kind,itemId:id,date:p.date||""})),
+    sav:savingsMonth(m).map(e=>Object.assign({},e,{kind:"sav"})),
+    car:fuelMonth(m).map(f=>Object.assign({},f,{kind:"fuel"})).concat(serviceMonth(m).map(s=>Object.assign({},s,{kind:"svc",amount:s.total})))
+  };
+  const items=state.filter==="all"?[].concat(all.exp,all.inc,all.fixed,all.sav,all.car):all[state.filter]||[];
+  const chip=(id,label,n)=>h("button",{class:"chip","aria-pressed":String(state.filter===id),id:"flt-"+id,onclick:()=>{state.filter=id;render()}},label,n!=null?h("span",{style:"opacity:.6"},String(n)):null);
+  const out=[h("div",{class:"chips"},chip("all","ทั้งหมด"),chip("exp","รายจ่าย",all.exp.length),chip("inc","รายรับ",all.inc.length),chip("fixed","ค่าประจำ",all.fixed.length),chip("sav","ออม",all.sav.length),chip("car","รถ",all.car.length))];
+  if(!items.length){out.push(emptyCard("ไม่มีรายการ",monthLabel(m)+" ยังไม่มีรายการในกลุ่มนี้"));return out}
+  const dated=items.filter(i=>i.date),undated=items.filter(i=>!i.date);
+  dated.sort((a,b)=>b.date.localeCompare(a.date)||(b.t||0)-(a.t||0));
+  const groups=[];let cur=null;
+  for(const it of dated){if(!cur||cur.date!==it.date){cur={date:it.date,items:[]};groups.push(cur)}cur.items.push(it)}
+  const spend=it=>it.kind==="inc"||it.kind==="sav"?0:(+it.amount||0);
+  for(const g of groups){
+    out.push(h("section",{class:"day"},
+      h("div",{class:"day-head"},h("span",null,(g.date===today()?"วันนี้ · ":"")+dayLabel(g.date)),h("b",{class:"num"},baht(sum(g.items,spend)))),
+      h("div",{class:"rows"},g.items.map(rowFor))));
+  }
+  if(undated.length)out.push(h("section",{class:"day"},
+    h("div",{class:"day-head"},h("span",null,"ค่าประจำ · ไม่ระบุวันที่จ่าย"),h("b",{class:"num"},baht(sum(undated,spend)))),
+    h("div",{class:"rows"},undated.map(rowFor))));
+  return out;
+}
+
+/* ---------- car tab ---------- */
+function odoEl(n){
+  const s=String(Math.round(n)).padStart(6,"0");let lead=true;
+  return h("span",{class:"odo","aria-label":"เลขไมล์ "+fmt(n,0)+" กม."},[...s].map((c,i)=>{if(c!=="0"||i===s.length-1)lead=false;return h("i",{class:lead?"z":null},c)}));
+}
+function viewCar(){
+  const vs=vehicles();if(!state.vid||!vehById(state.vid))state.vid=vs[0].id;
+  const v=vehById(state.vid),st=fuelStats(v.id),m=state.month,tm=travelMonth(v.id,m);
+  const out=vs.length>1?[h("div",{class:"chips"},vs.map(x=>h("button",{class:"chip","aria-pressed":String(x.id===v.id),id:"veh-"+x.id,onclick:()=>{state.vid=x.id;render()}},icon("pump"),x.name)))]:[];
+  // reminders
+  const rems=state.settings.reminders.filter(r=>r.vid===v.id).map(r=>({r,st:reminderStatus(r)})).sort((a,b)=>a.st.sort-b.st.sort);
+  out.push(h("div",{class:"sec-row"},h("div",{class:"sec-title"},"รอบดูแลรถ · ไมล์ล่าสุด "+(vehicleOdo(v.id)?fmt(vehicleOdo(v.id),0):"–")),h("button",{class:"link-btn",id:"rem-manage",onclick:()=>openRemindersManage(v.id)},rems.length?"แก้ไขรอบ":"+ ตั้งรอบ")));
+  if(!rems.length)out.push(emptyCard("ยังไม่ได้ตั้งรอบดูแลรถ","เช่น เปลี่ยนน้ำมันเครื่องทุก 10,000 กม. หรือ 6 เดือน แอปจะดูจากประวัติซ่อมบำรุงและเลขไมล์ แล้วเตือนเมื่อใกล้ถึงรอบ"));
+  else out.push(h("div",{class:"rows"},rems.map(({r,st})=>h("div",{class:"frow"},
+    h("span",{class:"ic",style:"background:"+(st.cls==="late"?"var(--danger)":st.cls==="soon"?"var(--fuel)":"var(--p9)"),html:ICON.bell}),
+    h("span",{class:"txt"},h("b",null,r.name),
+      h("span",{class:"sub"},h("span",{class:"pill "+st.cls},st.txt||"ไม่ได้ตั้งรอบ"),
+        st.last?"ทำล่าสุด"+(st.last.odo?" ไมล์ "+fmt(st.last.odo,0):"")+(st.last.date?" · "+dayMid(st.last.date):""):"ใส่ไมล์ล่าสุดที่ทำในหน้าแก้ไขรอบ",
+        " · ทุก "+[+r.everyKm?fmt(r.everyKm,0)+" กม.":"",+r.everyMonths?r.everyMonths+" เดือน":""].filter(Boolean).join(" หรือ "))),
+    h("button",{class:"btn small",id:"rem-done-"+r.id,onclick:()=>openService(null,{vid:r.vid,items:[{name:r.keyword||r.name,qty:1,unit:"ชุด",price:0}],odo:vehicleOdo(r.vid)})},"ทำแล้ว")))));
+  const stat=(k,val,unit,foot)=>h("div",{class:"stat"},h("small",null,k),h("strong",{class:"num"},val,unit?h("em",null,unit):null),foot?h("span",{class:"foot num"},foot):null);
+  out.push(h("div",{class:"sec-title",style:"margin:6px 0 -6px"},"เดือน"+monthLabel(m)));
+  out.push(h("div",{class:"stats"},
+    stat("ระยะทาง",tm.km?fmt(tm.km,0):"–","กม.",tm.km?"เฉลี่ย "+fmt(tm.km/daysIn(m),1)+" กม./วัน":null),
+    stat("น้ำมันจ่ายเอง",baht(tm.spent),null,tm.reimb?"เบิกบริษัท "+baht(tm.reimb):fmt(tm.liters)+" ลิตร"),
+    stat("ค่าน้ำมัน/กม.",tm.bpk?"฿"+fmt(tm.bpk):"–",null,"ทั้งหมด "+(st.bpk?"฿"+fmt(st.bpk):"–")),
+    stat("อัตราสิ้นเปลือง",tm.kmpl?fmt(tm.kmpl,1):"–","กม./ลิตร","ทั้งหมด "+(st.kmpl?fmt(st.kmpl,1):"–"))));
+  if(st.series.length>=2)out.push(h("section",{class:"card"},h("div",{class:"sec-title"},"กม./ลิตร แต่ละช่วงเติม"),spark(st.series.slice(-16))));
+  const fills=st.fills.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.odo||0)-(a.odo||0));
+  out.push(h("div",{class:"sec-row"},h("div",{class:"sec-title"},"ประวัติการเติม"),h("button",{class:"link-btn",id:"car-add-fuel",onclick:()=>openFuel(null)},"+ เติมน้ำมัน")));
+  if(!fills.length)out.push(emptyCard("ยังไม่มีประวัติเติมน้ำมันของ "+v.name,"ใส่เลขไมล์ทุกครั้งที่เติม แอปจะคำนวณระยะทาง กม./ลิตร และค่าน้ำมันต่อ กม. ให้"));
+  else{
+    const shown=state.showAllFills?fills:fills.slice(0,12);
+    out.push(h("div",{class:"rows"},shown.map(f=>{
+      const sg=st.seg[f.id];
+      return h("button",{class:"row fuel",onclick:()=>openFuel(f)},
+        h("span",{class:"txt"},
+          h("b",null,dayLabel(f.date)+(f.reimb?" · เบิกบริษัท":"")+(f.fuelType?" · "+f.fuelType:"")),
+          h("span",{class:"fill-meta num"},f.odo?odoEl(f.odo):h("span",null,"ไม่ได้จดเลขไมล์"),
+            h("span",null,fmt(f.liters)+" L × ฿"+fmt(f.ppl)),
+            sg?h("span",{class:"eff"},"+"+fmt(sg.km,0)+" กม. · "+fmt(sg.kmpl,1)+" กม./L"):null)),
+        h("span",{class:"amt num"},baht(f.amount)));
+    })));
+    if(fills.length>12&&!state.showAllFills)out.push(h("button",{class:"link-btn",id:"more-fills",onclick:()=>{state.showAllFills=true;render()}},"ดูทั้งหมด "+fills.length+" ครั้ง"));
+  }
+  const svc=state.garage.service.filter(s=>s.vid===v.id).sort((a,b)=>b.date.localeCompare(a.date));
+  out.push(h("div",{class:"sec-row"},h("div",{class:"sec-title"},"ซ่อมบำรุง"),h("button",{class:"link-btn",id:"car-add-svc",onclick:()=>openService(null)},"+ บันทึกซ่อมบำรุง")));
+  if(!svc.length)out.push(emptyCard("ยังไม่มีประวัติซ่อมบำรุง","จดค่าน้ำมันเครื่อง ไส้กรอง ยาง และค่าแรง พร้อมเลขไมล์ จะได้รู้ว่าถึงรอบเปลี่ยนเมื่อไหร่"));
+  else out.push(h("div",{class:"rows"},svc.map(s=>{
+    const sinceKm=vehicleOdo(v.id)&&s.odo?vehicleOdo(v.id)-s.odo:null;
+    return h("button",{class:"row",onclick:()=>openService(s)},
+      h("span",{class:"ic",style:"background:var(--p7)",html:ICON.wrench}),
+      h("span",{class:"txt"},h("b",null,dayLabel(s.date)+(s.shop?" · "+s.shop:"")),
+        h("small",null,(s.items||[]).map(x=>x.name).join(", ")||s.note||""),
+        s.odo?h("small",{class:"num"},"ไมล์ "+fmt(s.odo,0)+(sinceKm!=null&&sinceKm>=0?" · ผ่านมาแล้ว "+fmt(sinceKm,0)+" กม.":"")):null),
+      h("span",{class:"amt num"},baht(s.total)));
+  })));
+  return out;
+}
+function spark(series){
+  const W=320,H=110,pl=30,pr=10,pt=12,pb=20;
+  const vals=series.map(s=>s.v);let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(hi-lo<1){lo-=.5;hi+=.5}const p2=(hi-lo)*.15;lo=Math.max(0,lo-p2);hi+=p2;
+  const x=i=>pl+i*(W-pl-pr)/(series.length-1),y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+  const svg=svgEl(W,H,"กราฟอัตราสิ้นเปลือง");
+  const pts=series.map((s,i)=>x(i).toFixed(1)+","+y(s.v).toFixed(1));
+  svg.add("path",{d:"M"+x(0)+","+(H-pb)+" L"+pts.join(" L")+" L"+x(series.length-1)+","+(H-pb)+" Z",class:"ar"});
+  svg.add("path",{d:"M"+pts.join(" L"),class:"ln"});
+  series.forEach((s,i)=>svg.add("circle",{cx:x(i),cy:y(s.v),r:i===series.length-1?4:2.5,class:"pt"}));
+  svg.add("text",{x:pl-6,y:y(hi)+4,"text-anchor":"end"},fmt(hi,1));svg.add("text",{x:pl-6,y:y(lo)+4,"text-anchor":"end"},fmt(lo,1));
+  svg.add("text",{x:x(series.length-1),y:H-5,"text-anchor":"end"},"ล่าสุด "+fmt(series[series.length-1].v,1));
+  svg.add("text",{x:pl,y:H-5},dayShort(series[0].date));
+  return h("div",{class:"spark"},svg);
+}
+
+/* ================= sheets ================= */
+let sheetEl=null;
+function openSheet(title,body,foot){
+  closeSheet();
+  const panel=h("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":title},
+    h("div",{class:"sheet-head"},h("h2",null,title),h("button",{class:"icon-btn",id:"sheet-close","aria-label":"ปิด",html:ICON.x,onclick:closeSheet})),body,foot);
+  sheetEl=h("div",{class:"scrim",onclick:e=>{if(e.target===sheetEl)closeSheet()}},panel);
+  document.body.append(sheetEl);
+  const f=panel.querySelector("[data-autofocus]");if(f)setTimeout(()=>f.focus(),50);
+}
+function closeSheet(){if(sheetEl){sheetEl.remove();sheetEl=null}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+function deleteBtn(onConfirm,label="ลบ",confirmLabel="กดอีกครั้งเพื่อลบ"){
+  const b=h("button",{class:"btn danger",id:"btn-del",type:"button"},label);let armed=false;
+  b.addEventListener("click",()=>{if(!armed){armed=true;b.classList.add("armed");b.textContent=confirmLabel;setTimeout(()=>{armed=false;b.classList.remove("armed");b.textContent=label},3500)}else onConfirm()});
+  return b;
+}
+const amountInput=(id,val,extra)=>h("input",Object.assign({class:"inp amount-inp num",id,inputmode:"decimal",placeholder:"0",value:val!=null&&val!==""?String(val):"",autocomplete:"off"},extra||{}));
+function payChips(id,get,set,opts){
+  opts=opts||{};
+  const box=h("div",{class:"chips",id}),hint=h("div",{class:"hint",style:"color:var(--credit)"});
+  const draw=()=>{
+    const cur=get();let list=payMethods().filter(p=>!opts.cashOnly||!p.credit);
+    if(cur&&!list.some(p=>p.name===cur))list=list.concat([{name:cur,credit:false}]);
+    box.replaceChildren(...list.map((p,i)=>h("button",{type:"button",class:"chip"+(p.credit?" credit":""),"aria-pressed":String(p.name===cur),id:id+"-"+i,
+      onclick:()=>{set(opts.optional&&get()===p.name?"":p.name);draw()}},p.name)));
+    const pi=payInfo(cur);
+    hint.textContent=pi&&pi.credit?"จ่ายทีหลัง: ยังไม่หักจากเงินคงเหลือ จะนับตอนจ่ายบิล"+(pi.billId&&billName(pi.billId)?" "+billName(pi.billId):""):"";
+    hint.hidden=!hint.textContent;
+  };
+  draw();return h("div",{style:"display:grid;gap:6px"},box,hint);
+}
+
+/* ---------- expense ---------- */
+const INVEST_RE=/ลงทุน|ออม|กองทุน|หุ้น/;
+function openExpense(item){
+  const e=item||{};let cat=e.cat||"",pay=e.pay||"";let showAll=false;
+  const amt=amountInput("exp-amount",e.amount,{"data-autofocus":true});
+  const name=h("input",{class:"inp",id:"exp-name",placeholder:"เช่น ข้าวมันไก่, ค่าน้ำมันรถเพื่อน",value:e.note||"",maxlength:"80",list:"exp-names",autocomplete:"off"});
+  const dl=h("datalist",{id:"exp-names"},Object.keys(state.suggest).slice(0,300).map(n=>h("option",{value:n})));
+  const date=h("input",{class:"inp",type:"date",id:"exp-date",value:e.date||today()});
+  const cats=state.settings.categories;
+  const catBox=h("div",{class:"chips",id:"exp-cats"});
+  const newCat=h("input",{class:"inp",id:"exp-newcat",placeholder:"พิมพ์ชื่อหมวดใหม่",maxlength:"40",hidden:true});
+  const invBox=h("div",{class:"note-box",hidden:true},
+    h("span",null,"เงินลงทุน/ออมไม่ใช่รายจ่าย ถ้าจดเป็นรายจ่าย ยอดคงเหลือจะดูน้อยกว่าความจริง"),
+    h("button",{type:"button",class:"btn small",id:"exp-to-sav",style:"justify-self:start",onclick:()=>{
+      const a=num(amt.value);closeSheet();openSaving(null,{dir:"in",amount:a>0?r2(a):"",date:date.value||today(),note:name.value.trim(),fromExpense:item||null})}},"บันทึกเป็นลงทุน/ออมแทน"));
+  const updInv=()=>{const c=!newCat.hidden&&newCat.value.trim()?newCat.value.trim():cat;invBox.hidden=!INVEST_RE.test(c)};
+  const drawCats=()=>{
+    const list=showAll?cats.slice():cats.slice(0,8);
+    if(cat&&!list.includes(cat))list.push(cat);
+    catBox.replaceChildren(...list.map((c,i)=>h("button",{type:"button",class:"cat-chip","aria-pressed":String(c===cat),id:"cat-"+i,onclick:()=>{cat=c;newCat.hidden=true;drawCats()}},h("i",{class:"sw",style:"background:"+catColor(c)}),c)),
+      !showAll?h("button",{type:"button",class:"chip",id:"cat-more",onclick:()=>{showAll=true;drawCats()}},"ดูทุกหมวด ("+cats.length+")"):
+      h("button",{type:"button",class:"chip",id:"cat-new",onclick:()=>{newCat.hidden=false;newCat.focus()}},"+ หมวดใหม่"));
+    updInv();
+  };
+  drawCats();newCat.addEventListener("input",updInv);
+  name.addEventListener("change",()=>{const c=state.suggest[name.value.trim()];if(c&&!item){cat=c;if(!cats.slice(0,8).includes(c))showAll=true;drawCats()}});
+  const err=h("div",{class:"warn-txt",hidden:true});
+  const save=h("button",{class:"btn primary block",id:"exp-save",type:"button"},item?"บันทึกการแก้ไข":"บันทึก");
+  save.addEventListener("click",async()=>{
+    const a=num(amt.value);
+    if(!(a>0)){err.textContent="ใส่จำนวนเงินมากกว่า 0 (พิมพ์แบบ 100+50 ก็ได้)";err.hidden=false;amt.focus();return}
+    let c=cat;if(!newCat.hidden&&newCat.value.trim())c=newCat.value.trim();
+    if(!c){err.textContent="เลือกหมวด";err.hidden=false;return}
+    const o={id:e.id||uid(),date:date.value||today(),amount:r2(a),cat:c,note:name.value.trim(),pay,credit:creditFlag(pay),t:e.t||Date.now()};
+    save.disabled=true;
+    if(c&&!cats.includes(c))await mutateDoc("settings",s=>{s.categories=(s.categories||DEFAULT_CATS.slice()).concat([c])});
+    const ok=await saveRecord("expenses",o,e,(item?"แก้ไขแล้ว":"บันทึก "+baht(o.amount))+(o.credit?" (จ่ายทีหลัง)":""));
+    if(ok){if(o.note)state.suggest[o.note]=c;closeSheet();goToMonthOf(o.date)}else save.disabled=false;
+  });
+  const body=h("div",{style:"display:grid;gap:14px"},
+    h("div",{class:"field"},h("label",{for:"exp-amount"},"จำนวนเงิน (บาท)"),amt),
+    h("div",{class:"field"},h("label",{for:"exp-name"},"ชื่อรายการ"),name,dl),
+    h("div",{class:"field"},h("span",{class:"lbl"},"กลุ่ม"),catBox,newCat),invBox,
+    h("div",{class:"field"},h("label",{for:"exp-date"},"วันที่"),date),
+    h("div",{class:"field"},h("span",{class:"lbl"},"จ่ายโดย (เส้นประ = บัตร/จ่ายทีหลัง)"),payChips("exp-pays",()=>pay,v=>{pay=v},{optional:true})),err);
+  const foot=h("div",{class:"sheet-foot"},item?deleteBtn(async()=>{if(await removeRecord("expenses",e,"ลบแล้ว"))closeSheet()}):null,save);
+  openSheet(item?"แก้ไขรายจ่าย":"เพิ่มรายจ่าย",body,foot);
+  amt.addEventListener("keydown",ev=>{if(ev.key==="Enter")name.focus()});
+}
+/* save an array record into its month doc; moves it if the date changed month */
+async function saveRecord(arr,o,old,msg){
+  const newM=o.date.slice(0,7),oldM=old&&old.date?old.date.slice(0,7):null;
+  if(oldM&&oldM!==newM){const ok=await mutateMonth(oldM,d=>{d[arr]=d[arr].filter(x=>x.id!==o.id)});if(!ok)return false}
+  return mutateMonth(newM,d=>{const i=d[arr].findIndex(x=>x.id===o.id);if(i>=0)d[arr][i]=o;else d[arr].push(o)},msg);
+}
+function removeRecord(arr,o,msg){return mutateMonth(o.date.slice(0,7),d=>{d[arr]=d[arr].filter(x=>x.id!==o.id)},msg)}
+
+/* ---------- income ---------- */
+function openIncome(item){
+  const e=item||{};let group=e.group||"เงินเดือนหลัก";
+  const hasSalary=md().income.some(i=>i.group==="เงินเดือนหลัก");
+  const pre=e.amount!=null?e.amount:(!hasSalary&&+state.settings.salary>0?state.settings.salary:"");
+  const amt=amountInput("inc-amount",pre,{"data-autofocus":true});
+  const t=today();
+  const date=h("input",{class:"inp",type:"date",id:"inc-date",value:e.date||(t.slice(0,7)===state.month?t:state.month+"-01")});
+  const note=h("input",{class:"inp",id:"inc-note",placeholder:"เช่น เงินเดือน+OT",value:e.note||"",maxlength:"80"});
+  const gBox=h("div",{class:"chips",id:"inc-groups"});
+  const drawG=()=>gBox.replaceChildren(...INCOME_GROUPS.map((g,i)=>h("button",{type:"button",class:"chip","aria-pressed":String(g===group),id:"ig-"+i,onclick:()=>{group=g;drawG()}},g)));
+  drawG();
+  const err=h("div",{class:"warn-txt",hidden:true});
+  const save=h("button",{class:"btn primary block",id:"inc-save",type:"button"},item?"บันทึกการแก้ไข":"บันทึกรายรับ");
+  save.addEventListener("click",async()=>{
+    const a=num(amt.value);
+    if(!(a>0)){err.textContent="ใส่จำนวนเงิน (พิมพ์แบบ 25000+1500 ก็ได้)";err.hidden=false;return}
+    let n=note.value.trim();if(!n&&/\+/.test(amt.value))n=amt.value.replace(/^=/,"").trim();
+    const o={id:e.id||uid(),date:date.value||t,amount:r2(a),group,note:n,t:e.t||Date.now()};
+    save.disabled=true;
+    if(await saveRecord("income",o,e,"บันทึกรายรับ "+baht(o.amount))){closeSheet();goToMonthOf(o.date)}else save.disabled=false;
+  });
+  const body=h("div",{style:"display:grid;gap:14px"},
+    h("div",{class:"field"},h("label",{for:"inc-amount"},"จำนวนเงิน (บาท)"),amt,h("div",{class:"hint"},"พิมพ์บวกกันได้เหมือนใน Excel เช่น 25000+1500")),
+    h("div",{class:"field"},h("span",{class:"lbl"},"กลุ่มรายรับ"),gBox),
+    h("div",{class:"two"},h("div",{class:"field"},h("label",{for:"inc-date"},"วันที่"),date),h("div",{class:"field"},h("label",{for:"inc-note"},"รายละเอียด"),note)),err);
+  openSheet(item?"แก้ไขรายรับ":"เพิ่มรายรับ",body,h("div",{class:"sheet-foot"},item?deleteBtn(async()=>{if(await removeRecord("income",e,"ลบแล้ว"))closeSheet()}):null,save));
+}
+
+/* ---------- savings ---------- */
+function openSaving(item,preset){
+  const e=item||Object.assign({dir:"in"},preset||{});
+  let dir=e.dir||"in",acc=e.account||(accounts()[0]||{}).id||"";
+  const amt=amountInput("sv-amount",e.amount,{"data-autofocus":true});
+  const date=h("input",{class:"inp",type:"date",id:"sv-date",value:e.date||today()});
+  const note=h("input",{class:"inp",id:"sv-note",placeholder:"เช่น กองทุน S&P500, ฝากประจำ",value:e.note||"",maxlength:"80"});
+  const dirBox=h("div",{class:"chips",id:"sv-dir"});
+  const drawDir=()=>dirBox.replaceChildren(...[["in","ฝาก/ลงทุน"],["out","ถอนออกมาใช้"]].map(([k,l])=>h("button",{type:"button",class:"chip","aria-pressed":String(k===dir),id:"sv-dir-"+k,onclick:()=>{dir=k;drawDir()}},l)));drawDir();
+  const accBox=h("div",{class:"chips",id:"sv-accs"});
+  const newAcc=h("input",{class:"inp",id:"sv-newacc",placeholder:"ชื่อบัญชีหรือกองทุนใหม่",maxlength:"40",hidden:!!accounts().length});
+  const drawAcc=()=>accBox.replaceChildren(...accounts().map((a,i)=>h("button",{type:"button",class:"chip","aria-pressed":String(a.id===acc&&newAcc.hidden),id:"sv-acc-"+i,onclick:()=>{acc=a.id;newAcc.hidden=true;drawAcc()}},a.name)),
+    h("button",{type:"button",class:"chip",id:"sv-acc-new",onclick:()=>{newAcc.hidden=false;drawAcc();newAcc.focus()}},"+ บัญชีใหม่"));
+  drawAcc();
+  const err=h("div",{class:"warn-txt",hidden:true});
+  const save=h("button",{class:"btn primary block",id:"sv-save",type:"button"},item?"บันทึกการแก้ไข":"บันทึก");
+  save.addEventListener("click",async()=>{
+    const a=num(amt.value);
+    if(!(a>0)){err.textContent="ใส่จำนวนเงิน";err.hidden=false;return}
+    let accId=acc;
+    if(!newAcc.hidden){const nm=newAcc.value.trim();if(!nm){err.textContent="ใส่ชื่อบัญชีใหม่ หรือเลือกบัญชีที่มีอยู่";err.hidden=false;return}
+      accId="ac"+uid();save.disabled=true;
+      const ok=await mutateDoc("settings",s=>{s.accounts=(s.accounts||[]).concat([{id:accId,name:nm,kind:INVEST_RE.test(nm)?"invest":"save",opening:0}])});
+      if(!ok){save.disabled=false;return}}
+    if(!accId){err.textContent="เลือกบัญชี";err.hidden=false;return}
+    const o={id:e.id||uid(),date:date.value||today(),amount:r2(a),dir,account:accId,note:note.value.trim(),t:e.t||Date.now()};
+    save.disabled=true;
+    const ok=await mutateDoc("savings",s=>{const i=s.entries.findIndex(x=>x.id===o.id);if(i>=0)s.entries[i]=o;else s.entries.push(o)},(dir==="out"?"ถอน ":"ฝาก/ลงทุน ")+baht(o.amount));
+    if(ok&&e.fromExpense)await removeRecord("expenses",e.fromExpense,"ย้ายจากรายจ่ายมาเป็นลงทุน/ออมแล้ว");
+    if(ok){closeSheet();goToMonthOf(o.date)}else save.disabled=false;
+  });
+  const body=h("div",{style:"display:grid;gap:14px"},
+    h("div",{class:"field"},h("span",{class:"lbl"},"ประเภท"),dirBox),
+    h("div",{class:"field"},h("label",{for:"sv-amount"},"จำนวนเงิน (บาท)"),amt),
+    h("div",{class:"field"},h("span",{class:"lbl"},"บัญชี/กองทุน"),accBox,newAcc),
+    h("div",{class:"two"},h("div",{class:"field"},h("label",{for:"sv-date"},"วันที่"),date),h("div",{class:"field"},h("label",{for:"sv-note"},"หมายเหตุ"),note)),err);
+  openSheet(item?"แก้ไขรายการออม/ลงทุน":"ลงทุน/ออม",body,h("div",{class:"sheet-foot"},
+    item?deleteBtn(async()=>{if(await mutateDoc("savings",s=>{s.entries=s.entries.filter(x=>x.id!==item.id)},"ลบแล้ว"))closeSheet()}):null,save));
+}
+function openAccountsManage(){
+  let accs=clone(accounts());
+  const list=h("div",{style:"display:grid;gap:10px"});
+  const used=id=>state.savings.entries.filter(e=>e.account===id).length;
+  const draw=()=>list.replaceChildren(...accs.map((a,i)=>{
+    const kind=h("select",{class:"inp",id:"ak-"+a.id,onchange:e=>{a.kind=e.target.value}},h("option",{value:"save"},"เงินออม"),h("option",{value:"invest"},"ลงทุน (กองทุน/หุ้น)"));kind.value=a.kind||"save";
+    const n=used(a.id);
+    return h("div",{class:"edit-box"},
+      h("div",{class:"two"},h("div",{class:"field"},h("label",{for:"an2-"+a.id},"ชื่อ"),h("input",{class:"inp",id:"an2-"+a.id,value:a.name,maxlength:"40",oninput:e=>{a.name=e.target.value}})),
+        h("div",{class:"field"},h("label",{for:"ak-"+a.id},"ประเภท"),kind)),
+      h("div",{class:"field"},h("label",{for:"ao-"+a.id},"ยอดตั้งต้น (ยอดที่มีอยู่ก่อนเริ่มจดในแอป)"),h("input",{class:"inp num",id:"ao-"+a.id,inputmode:"decimal",placeholder:"0",value:+a.opening?String(a.opening):"",oninput:e=>{a.opening=num(e.target.value)||0}})),
+      n?h("div",{class:"hint"},"มี "+n+" รายการ ลบบัญชีนี้ไม่ได้"):h("button",{type:"button",class:"btn danger small",id:"adel2-"+a.id,style:"justify-self:start",onclick:()=>{accs.splice(i,1);draw()}},"เอาออก"));
+  }));
+  draw();
+  const add=h("button",{type:"button",class:"btn",id:"acc-add",style:"justify-self:start",onclick:()=>{accs.push({id:"ac"+uid(),name:"",kind:"save",opening:0});draw();const el=list.lastElementChild&&list.lastElementChild.querySelector("input");if(el)el.focus()}},"+ เพิ่มบัญชี");
+  const save=h("button",{class:"btn primary block",id:"acc-save",type:"button"},"บันทึกบัญชี");
+  save.addEventListener("click",async()=>{
+    const clean=accs.map(a=>({id:a.id,name:(a.name||"").trim(),kind:a.kind||"save",opening:r2(+a.opening||0)})).filter(a=>a.name||used(a.id));
+    clean.forEach(a=>{if(!a.name)a.name="บัญชีไม่มีชื่อ"});
+    save.disabled=true;
+    if(await mutateDoc("settings",s=>{s.accounts=clean},"บันทึกบัญชีแล้ว"))closeSheet();else save.disabled=false;
+  });
+  openSheet("บัญชีออมและลงทุน",h("div",{style:"display:grid;gap:14px"},
+    h("div",{class:"hint"},"ใส่ยอดตั้งต้นเพื่อให้ยอดสะสมตรงกับบัญชีจริง ไม่ต้องใส่เลขบัญชีเต็ม"),list,add),h("div",{class:"sheet-foot"},save));
+}
+
+/* ---------- fuel ---------- */
+function openFuel(item){
+  const f=item||{};
+  let vid=f.vid||state.vid||vehicles()[0].id;if(!vehById(vid)&&!item)vid=vehicles()[0].id;
+  let pay=f.pay||"";
+  const vBox=h("div",{class:"chips",id:"fuel-vehs"});
+  const ftype=h("select",{class:"inp",id:"fuel-type"},h("option",{value:""},"ไม่ระบุ"),FUELS.map(x=>h("option",{value:x},x)));
+  const lastPpl=v=>{const xs=state.garage.fuel.filter(x=>x.vid===v&&x.ppl>0).sort((a,b)=>b.date.localeCompare(a.date));return xs.length?xs[0].ppl:""};
+  const date=h("input",{class:"inp",type:"date",id:"fuel-date",value:f.date||today()});
+  const amount=h("input",{id:"fuel-amount",inputmode:"decimal",placeholder:"0.00",value:f.amount!=null?String(f.amount):"",autocomplete:"off","data-autofocus":true});
+  const liters=h("input",{id:"fuel-liters",inputmode:"decimal",placeholder:"0.000",value:f.liters!=null?String(r2(f.liters)):"",autocomplete:"off"});
+  const ppl=h("input",{id:"fuel-ppl",inputmode:"decimal",placeholder:"0.00",value:f.ppl!=null?String(f.ppl):lastPpl(vid),autocomplete:"off"});
+  const odo=h("input",{class:"inp num",id:"fuel-odo",inputmode:"numeric",placeholder:"เช่น 45210",value:f.odo?String(f.odo):"",autocomplete:"off"});
+  const station=h("input",{class:"inp",id:"fuel-station",placeholder:"เช่น ปั๊มใกล้บ้าน",value:f.station||"",maxlength:"60"});
+  const reimb=h("input",{type:"checkbox",id:"fuel-reimb"});reimb.checked=!!f.reimb;
+  const odoHint=h("div",{class:"hint"});
+  const updOdoHint=()=>{const prev=state.garage.fuel.filter(x=>x.vid===vid&&x.odo>0&&x.id!==f.id).sort((a,b)=>b.odo-a.odo)[0];
+    const o=num(odo.value);
+    odoHint.textContent=prev?"ครั้งก่อน "+fmt(prev.odo,0)+" กม. ("+dayShort(prev.date)+")"+(o>prev.odo?" · วิ่งมา "+fmt(o-prev.odo,0)+" กม.":""):"ใส่เลขไมล์เพื่อคำนวณระยะทางและอัตราสิ้นเปลือง"};
+  odo.addEventListener("input",updOdoHint);
+  const drawV=()=>vBox.replaceChildren(...vehicles().map(v=>h("button",{type:"button",class:"chip","aria-pressed":String(v.id===vid),id:"fv-"+v.id,onclick:()=>{vid=v.id;if(!item){ftype.value=v.fuel||"";if(!ppl.value){const p=lastPpl(v.id);if(p)ppl.value=p}}drawV();updOdoHint()}},icon("pump"),v.name)));
+  let order=["ppl","liters","amount"];const F={amount,liters,ppl};
+  const recalc=src=>{order=order.filter(k=>k!==src);order.push(src);
+    const tg=order[0],a=num(amount.value),l=num(liters.value),p=num(ppl.value);
+    if(tg==="amount"&&l>0&&p>0)amount.value=(l*p).toFixed(2);
+    else if(tg==="liters"&&a>0&&p>0)liters.value=(a/p).toFixed(3);
+    else if(tg==="ppl"&&a>0&&l>0)ppl.value=(a/l).toFixed(2);};
+  for(const k in F)F[k].addEventListener("input",()=>recalc(k));
+  ftype.value=item?(f.fuelType||""):((vehById(vid)||{}).fuel||"");
+  drawV();updOdoHint();
+  const err=h("div",{class:"warn-txt",hidden:true});
+  const save=h("button",{class:"btn fuel block",id:"fuel-save",type:"button"},item?"บันทึกการแก้ไข":"บันทึกการเติม");
+  save.addEventListener("click",async()=>{
+    let a=num(amount.value),l=num(liters.value),p=num(ppl.value);
+    if(!(a>0)&&l>0&&p>0)a=l*p;if(!(l>0)&&a>0&&p>0)l=a/p;if(!(p>0)&&a>0&&l>0)p=a/l;
+    if(!(a>0)||!(l>0)){err.textContent="ใส่อย่างน้อย 2 ใน 3 ช่อง: บาท ลิตร หรือราคาต่อลิตร";err.hidden=false;return}
+    const o=num(odo.value);
+    const rec={id:f.id||uid(),vid,date:date.value||today(),amount:r2(a),liters:Math.round(l*1000)/1000,ppl:r2(p),odo:o>0?Math.round(o):0,fuelType:ftype.value,station:station.value.trim(),reimb:reimb.checked,pay,credit:creditFlag(pay),t:f.t||Date.now()};
+    const prev=state.garage.fuel.filter(x=>x.vid===vid&&x.odo>0&&x.id!==rec.id&&x.date<=rec.date).sort((x,y)=>y.odo-x.odo)[0];
+    if(rec.odo&&prev&&rec.odo<prev.odo&&!save.dataset.ok){err.textContent="เลขไมล์น้อยกว่าครั้งก่อน ("+fmt(prev.odo,0)+") กดบันทึกอีกครั้งถ้าถูกต้อง";err.hidden=false;save.dataset.ok="1";return}
+    save.disabled=true;
+    const ok=await mutateDoc("garage",g=>{const i=g.fuel.findIndex(x=>x.id===rec.id);if(i>=0)g.fuel[i]=rec;else g.fuel.push(rec)},item?"แก้ไขแล้ว":"บันทึกการเติม "+baht(rec.amount));
+    if(ok){state.vid=vid;closeSheet();goToMonthOf(rec.date)}else save.disabled=false;
+  });
+  const pumpRow=(cls,id,t,sub,inp)=>h("div",{class:"pump-row"+(cls?" "+cls:"")},h("label",{for:id},h("b",null,t),sub),inp);
+  const body=h("div",{style:"display:grid;gap:14px"},
+    vehicles().length>1?h("div",{class:"field"},h("span",{class:"lbl"},"รถ"),vBox):null,
+    h("div",{class:"pump"},
+      pumpRow("main","fuel-amount","บาท","จำนวนเงิน",amount),
+      pumpRow("","fuel-liters","ลิตร","ปริมาณ",liters),
+      pumpRow("","fuel-ppl","฿/ลิตร","ราคาต่อลิตร",ppl),
+      h("div",{class:"pump-note"},"ใส่ 2 ช่องจากหน้าตู้ ช่องที่เหลือคำนวณให้")),
+    h("div",{class:"two"},h("div",{class:"field"},h("label",{for:"fuel-date"},"วันที่"),date),h("div",{class:"field"},h("label",{for:"fuel-type"},"ชนิดน้ำมัน"),ftype)),
+    h("div",{class:"field"},h("label",{for:"fuel-odo"},"เลขไมล์ (กม.)"),odo,odoHint),
+    h("label",{class:"toggle",for:"fuel-reimb"},reimb,"เบิกเงินบริษัทได้ (ไม่นับเป็นรายจ่ายตัวเอง)"),
+    h("div",{class:"field"},h("span",{class:"lbl"},"จ่ายโดย (ไม่บังคับ)"),payChips("fuel-pays",()=>pay,v=>{pay=v},{optional:true})),
+    h("div",{class:"field"},h("label",{for:"fuel-station"},"ปั๊ม/หมายเหตุ (ไม่บังคับ)"),station),err);
+  openSheet(item?"แก้ไขการเติมน้ำมัน":"เติมน้ำมัน",body,h("div",{class:"sheet-foot"},
+    item?deleteBtn(async()=>{if(await mutateDoc("garage",g=>{g.fuel=g.fuel.filter(x=>x.id!==f.id)},"ลบแล้ว"))closeSheet()}):null,save));
+}
+
+/* ---------- service ---------- */
+function openService(item,preset){
+  const s=item?clone(item):Object.assign({items:[{name:"",qty:1,unit:"ชุด",price:0}]},preset?clone(preset):{});
+  let vid=s.vid||state.vid||vehicles()[0].id,pay=s.pay||"";
+  const vBox=h("div",{class:"chips",id:"svc-vehs"});
+  const drawV=()=>vBox.replaceChildren(...vehicles().map(v=>h("button",{type:"button",class:"chip","aria-pressed":String(v.id===vid),id:"sv-"+v.id,onclick:()=>{vid=v.id;drawV()}},icon("pump"),v.name)));drawV();
+  const date=h("input",{class:"inp",type:"date",id:"svc-date",value:s.date||today()});
+  const shop=h("input",{class:"inp",id:"svc-shop",placeholder:"เช่น อู่ใกล้บ้าน",value:s.shop||"",maxlength:"60"});
+  const odo=h("input",{class:"inp num",id:"svc-odo",inputmode:"numeric",placeholder:"เลขไมล์",value:s.odo?String(s.odo):""});
+  const reimb=h("input",{type:"checkbox",id:"svc-reimb"});reimb.checked=!!s.reimb;
+  const totalEl=h("b",{class:"num"});
+  const lines=h("div",{style:"display:grid;gap:8px"});
+  const items=s.items&&s.items.length?s.items:[{name:"",qty:1,unit:"ชุด",price:0}];
+  const calc=()=>{totalEl.textContent=baht(sum(items,x=>(+x.qty||0)*(+x.price||0)))};
+  const draw=()=>{lines.replaceChildren(h("div",{class:"line-item hint"},h("span",null,"รายการ"),h("span",null,"จำนวน"),h("span",null,"ราคา/หน่วย"),h("span")),...items.map((x,i)=>h("div",{class:"line-item"},
+    h("input",{class:"inp",id:"li-n-"+i,value:x.name,placeholder:"เช่น น้ำมันเครื่อง","aria-label":"รายการ",oninput:e=>{x.name=e.target.value}}),
+    h("input",{class:"inp num",id:"li-q-"+i,value:String(x.qty),inputmode:"decimal","aria-label":"จำนวน",oninput:e=>{x.qty=num(e.target.value)||0;calc()}}),
+    h("input",{class:"inp num",id:"li-p-"+i,value:x.price?String(x.price):"",inputmode:"decimal",placeholder:"0","aria-label":"ราคาต่อหน่วย",oninput:e=>{x.price=num(e.target.value)||0;calc()}}),
+    h("button",{type:"button",class:"icon-btn",id:"li-x-"+i,"aria-label":"ลบรายการ",html:ICON.x,onclick:()=>{items.splice(i,1);if(!items.length)items.push({name:"",qty:1,unit:"ชุด",price:0});draw()}}))));calc()};
+  draw();
+  const err=h("div",{class:"warn-txt",hidden:true});
+  const save=h("button",{class:"btn primary block",id:"svc-save",type:"button"},item?"บันทึกการแก้ไข":"บันทึกซ่อมบำรุง");
+  save.addEventListener("click",async()=>{
+    const its=items.filter(x=>x.name.trim()&&(+x.price||0)>0).map(x=>({name:x.name.trim(),qty:+x.qty||1,unit:x.unit||"ชุด",price:r2(+x.price)}));
+    if(!its.length){err.textContent="ใส่อย่างน้อย 1 รายการพร้อมราคา";err.hidden=false;return}
+    const o=num(odo.value);
+    const rec={id:s.id||uid(),vid,date:date.value||today(),shop:shop.value.trim(),odo:o>0?Math.round(o):0,items:its,total:r2(sum(its,x=>x.qty*x.price)),reimb:reimb.checked,pay,credit:creditFlag(pay),t:s.t||Date.now()};
+    save.disabled=true;
+    const ok=await mutateDoc("garage",g=>{const i=g.service.findIndex(x=>x.id===rec.id);if(i>=0)g.service[i]=rec;else g.service.push(rec)},"บันทึกซ่อมบำรุง "+baht(rec.total));
+    if(ok){closeSheet();goToMonthOf(rec.date)}else save.disabled=false;
+  });
+  const body=h("div",{style:"display:grid;gap:14px"},
+    vehicles().length>1?h("div",{class:"field"},h("span",{class:"lbl"},"รถ"),vBox):null,
+    h("div",{class:"three"},h("div",{class:"field"},h("label",{for:"svc-shop"},"ร้าน"),shop),h("div",{class:"field"},h("label",{for:"svc-odo"},"เลขไมล์"),odo),h("div",{class:"field"},h("label",{for:"svc-date"},"วันที่"),date)),
+    h("div",{class:"field"},h("span",{class:"lbl"},"รายการ"),lines,h("button",{type:"button",class:"btn small",id:"li-add",style:"justify-self:start",onclick:()=>{items.push({name:"",qty:1,unit:"ชุด",price:0});draw()}},"+ เพิ่มรายการ")),
+    h("div",{class:"split"},h("span",null,"รวม ",totalEl)),
+    h("label",{class:"toggle",for:"svc-reimb"},reimb,"เบิกบริษัทได้ (ไม่นับเป็นรายจ่ายตัวเอง)"),
+    h("div",{class:"field"},h("span",{class:"lbl"},"จ่ายโดย (ไม่บังคับ)"),payChips("svc-pays",()=>pay,v=>{pay=v},{optional:true})),err);
+  openSheet(item?"แก้ไขซ่อมบำรุง":"บันทึกซ่อมบำรุง",body,h("div",{class:"sheet-foot"},
+    item?deleteBtn(async()=>{if(await mutateDoc("garage",g=>{g.service=g.service.filter(x=>x.id!==s.id)},"ลบแล้ว"))closeSheet()}):null,save));
+}
+
+/* ---------- reminders ---------- */
+function openRemindersManage(vid){
+  let rs=clone(state.settings.reminders);
+  const list=h("div",{style:"display:grid;gap:10px"});
+  const draw=()=>list.replaceChildren(...rs.map((r,i)=>{
+    const id=r.id;
+    const veh=h("select",{class:"inp",id:"rv-"+id,onchange:e=>{r.vid=e.target.value}},vehicles().map(v=>h("option",{value:v.id},v.name)));veh.value=r.vid;
+    return h("div",{class:"edit-box"},
+      h("div",{class:"two"},h("div",{class:"field"},h("label",{for:"rn-"+id},"ชื่อรายการ"),h("input",{class:"inp",id:"rn-"+id,value:r.name,maxlength:"50",oninput:e=>{r.name=e.target.value}})),
+        vehicles().length>1?h("div",{class:"field"},h("label",{for:"rv-"+id},"รถ"),veh):null),
+      h("div",{class:"field"},h("label",{for:"rk-"+id},"คำที่ใช้หาในประวัติซ่อมบำรุง"),h("input",{class:"inp",id:"rk-"+id,value:r.keyword||"",placeholder:"เช่น น้ำมันเครื่อง",oninput:e=>{r.keyword=e.target.value}})),
+      h("div",{class:"two"},
+        h("div",{class:"field"},h("label",{for:"rkm-"+id},"ทุกกี่ กม."),h("input",{class:"inp num",id:"rkm-"+id,inputmode:"numeric",value:+r.everyKm?String(r.everyKm):"",placeholder:"ไม่ใช้",oninput:e=>{r.everyKm=Math.round(num(e.target.value))||0}})),
+        h("div",{class:"field"},h("label",{for:"rmo-"+id},"หรือทุกกี่เดือน"),h("input",{class:"inp num",id:"rmo-"+id,inputmode:"numeric",value:+r.everyMonths?String(r.everyMonths):"",placeholder:"ไม่ใช้",oninput:e=>{r.everyMonths=Math.round(num(e.target.value))||0}}))),
+      h("div",{class:"two"},
+        h("div",{class:"field"},h("label",{for:"rlo-"+id},"ทำล่าสุดที่ไมล์ (ถ้าไม่มีในประวัติ)"),h("input",{class:"inp num",id:"rlo-"+id,inputmode:"numeric",value:+r.lastOdo?String(r.lastOdo):"",oninput:e=>{r.lastOdo=Math.round(num(e.target.value))||0}})),
+        h("div",{class:"field"},h("label",{for:"rld-"+id},"วันที่ทำล่าสุด"),h("input",{class:"inp",type:"date",id:"rld-"+id,value:r.lastDate||"",onchange:e=>{r.lastDate=e.target.value}}))),
+      h("button",{type:"button",class:"btn danger small",id:"rdel-"+id,style:"justify-self:start",onclick:()=>{rs.splice(i,1);draw()}},"เอาออก"));
+  }));
+  draw();
+  const add=h("button",{type:"button",class:"btn",id:"rem-add",style:"justify-self:start",onclick:()=>{rs.push({id:"rm"+uid(),vid:vid||vehicles()[0].id,name:"",keyword:"",everyKm:0,everyMonths:0,lastOdo:0,lastDate:""});draw();const el=list.lastElementChild&&list.lastElementChild.querySelector("input");if(el)el.focus()}},"+ เพิ่มรอบ");
+  const save=h("button",{class:"btn primary block",id:"rem-save",type:"button"},"บันทึกรอบดูแลรถ");
+  save.addEventListener("click",async()=>{
+    const clean=rs.map(r=>({id:r.id,vid:r.vid,name:(r.name||"").trim(),keyword:(r.keyword||"").trim(),everyKm:+r.everyKm||0,everyMonths:+r.everyMonths||0,lastOdo:+r.lastOdo||0,lastDate:r.lastDate||""})).filter(r=>r.name);
+    save.disabled=true;
+    if(await mutateDoc("settings",s=>{s.reminders=clean},"บันทึกแล้ว"))closeSheet();else save.disabled=false;
+  });
+  openSheet("รอบดูแลรถ",h("div",{style:"display:grid;gap:14px"},
+    h("div",{class:"hint"},"แอปจะหารายการในประวัติซ่อมบำรุงที่มีคำนี้ แล้วใช้ไมล์และวันที่ล่าสุดคำนวณรอบถัดไป เตือนเมื่อเหลือไม่ถึง 15% ของระยะ หรือไม่ถึง 30 วัน"),list,add),h("div",{class:"sheet-foot"},save));
+}
+
+/* ---------- fixed pay ---------- */
+function openFixedPay(r){
+  const m=state.month,it=r.it,rec=r.rec;let pay=(rec&&rec.pay)||it.pay||"";
+  const t=today();
+  const amt=amountInput("fp-amount",rec?rec.amount:(+it.amount>0?it.amount:""),{"data-autofocus":true});
+  const date=h("input",{class:"inp",type:"date",id:"fp-date",value:rec?(rec.date||""):(t.slice(0,7)===m?t:(r.due||""))});
+  const note=h("input",{class:"inp",id:"fp-note",placeholder:"เช่น หน่วยไฟที่ใช้, เลขที่บิล",value:rec&&rec.note||"",maxlength:"80"});
+  const err=h("div",{class:"warn-txt",hidden:true});
+  const save=h("button",{class:"btn primary block",id:"fp-save",type:"button"},rec?"บันทึกการแก้ไข":"บันทึกว่าจ่ายแล้ว");
+  save.addEventListener("click",async()=>{
+    const a=num(amt.value);
+    if(!(a>0)){err.textContent="ใส่ยอดที่จ่ายจริง";err.hidden=false;amt.focus();return}
+    const o={amount:r2(a),date:date.value||"",pay,note:note.value.trim(),name:it.name,kind:it.kind||"other"};
+    if(o.date&&o.date.slice(0,7)>m&&!save.dataset.ok){err.textContent="วันที่จ่ายอยู่หลังเดือน"+monthLabel(m)+" ถ้าตั้งใจ กดบันทึกอีกครั้ง";err.hidden=false;save.dataset.ok="1";return}
+    save.disabled=true;
+    if(await mutateMonth(m,d=>{d.fixed[it.id]=o},"บันทึก "+it.name+" "+baht(o.amount)))closeSheet();else save.disabled=false;
+  });
+  const unpay=rec?deleteBtn(async()=>{if(await mutateMonth(m,d=>{delete d.fixed[it.id]},"ยกเลิกการจ่ายแล้ว"))closeSheet()},"ยกเลิกการจ่าย","กดอีกครั้งเพื่อยืนยัน"):null;
+  const sw=creditByBill(m)[it.id];
+  const hist=h("div",{class:"mini-list"});
+  (async()=>{const ms=[1,2,3].map(k=>shiftMonth(m,-k));
+    for(const mm of ms){let d=null;try{d=await backend.getMonth(mm)}catch(e){}const p=d&&d.fixed&&d.fixed[it.id];hist.append(h("div",null,h("span",null,monthLabel(mm)),h("b",{class:"num"},p?baht(p.amount):"–")))}})();
+  const info=(r.due?"ครบกำหนด "+dayLabel(r.due)+" · ":"")+monthLabel(m)+" · "+(it.variable?"ยอดประมาณ ":"ยอดประจำ ")+baht(it.amount);
+  const body=h("div",{style:"display:grid;gap:14px"},h("div",{class:"hint"},info),
+    sw?h("div",{class:"note-box"},h("span",null,"เดือนนี้รูด/ใช้จ่ายทีหลังผ่าน "+it.name+" ไป ",h("b",{class:"tagc"},baht(sw))),h("span",{class:"hint"},"ยอดนี้จะมาอยู่ในบิลรอบถัดไป")):null,
+    h("div",{class:"field"},h("label",{for:"fp-amount"},"ยอดที่จ่าย (บาท)"),amt),
+    h("div",{class:"two"},h("div",{class:"field"},h("label",{for:"fp-date"},"วันที่จ่าย"),date),h("div",{class:"field"},h("label",{for:"fp-note"},"หมายเหตุ"),note)),
+    h("div",{class:"field"},h("span",{class:"lbl"},"จ่ายโดย (ไม่บังคับ)"),payChips("fp-pays",()=>pay,v=>{pay=v},{optional:true,cashOnly:true})),
+    h("div",{class:"field"},h("span",{class:"lbl"},"3 เดือนก่อน"),hist),err);
+  openSheet(it.name,body,h("div",{class:"sheet-foot"},unpay,save));
+  amt.addEventListener("keydown",ev=>{if(ev.key==="Enter")save.click()});
+}
+
+/* ---------- fixed manage ---------- */
+function openFixedManage(){
+  let items=clone(fixedItems());
+  const fresh=!items.length;
+  if(fresh)items=[["ค่าบ้าน","house",0],["ค่างวดรถ","car",0],["ค่าน้ำ","water",1],["ค่าไฟฟ้า","power",1],["บัตรเครดิต","card",1],["สินเชื่อ","loan",0]].map(([name,kind,v])=>({id:"f"+uid(),name,kind,amount:0,variable:!!v,dueDay:0,until:"",from:state.month}));
+  const list=h("div",{style:"display:grid;gap:10px"});
+  const draw=()=>list.replaceChildren(...items.map((it,i)=>{
+    const id=it.id;
+    const name=h("input",{class:"inp",id:"fn-"+id,value:it.name,maxlength:"40",oninput:e=>{it.name=e.target.value}});
+    const kind=h("select",{class:"inp",id:"fk-"+id,onchange:e=>{it.kind=e.target.value}},FIX_KINDS.map(k=>h("option",{value:k.id},k.name)));kind.value=it.kind||"other";
+    const amount=h("input",{class:"inp num",id:"fa-"+id,inputmode:"decimal",placeholder:"0",value:+it.amount>0?String(it.amount):"",oninput:e=>{it.amount=num(e.target.value)||0}});
+    const due=h("input",{class:"inp num",id:"fd-"+id,inputmode:"numeric",placeholder:"ไม่ระบุ",value:+it.dueDay?String(it.dueDay):"",oninput:e=>{const x=Math.round(num(e.target.value));it.dueDay=x>=1&&x<=31?x:0}});
+    const until=h("input",{class:"inp",id:"fu-"+id,type:"month",value:it.until||"",onchange:e=>{it.until=e.target.value}});
+    const varCb=h("input",{type:"checkbox",id:"fv-"+id,onchange:e=>{it.variable=e.target.checked}});varCb.checked=!!it.variable;
+    return h("div",{class:"edit-box"},
+      h("div",{class:"two"},h("div",{class:"field"},h("label",{for:"fn-"+id},"ชื่อรายการ"),name),h("div",{class:"field"},h("label",{for:"fk-"+id},"ประเภท"),kind)),
+      h("div",{class:"three"},
+        h("div",{class:"field"},h("label",{for:"fa-"+id},"ยอดต่อเดือน"),amount),
+        h("div",{class:"field"},h("label",{for:"fd-"+id},"ครบทุกวันที่"),due),
+        h("div",{class:"field"},h("label",{for:"fu-"+id},"ผ่อนถึงเดือน"),until)),
+      h("div",{style:"display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"},
+        h("label",{class:"toggle",for:"fv-"+id},varCb,"ยอดไม่คงที่ (ใส่ยอดจริงตอนจ่าย)"),
+        h("button",{type:"button",class:"btn danger small",id:"fdel-"+id,onclick:()=>{items.splice(i,1);draw()}},"เอาออก")));
+  }));
+  draw();
+  const add=h("button",{type:"button",class:"btn",id:"fix-add",style:"justify-self:start",onclick:()=>{items.push({id:"f"+uid(),name:"",kind:"other",amount:0,variable:false,dueDay:0,until:"",from:state.month});draw();const el=list.lastElementChild&&list.lastElementChild.querySelector("input");if(el)el.focus()}},"+ เพิ่มรายการ");
+  const salary=h("input",{class:"inp num",id:"set-salary",inputmode:"decimal",placeholder:"ไม่ใส่ก็ได้",value:+state.settings.salary>0?String(state.settings.salary):""});
+  const payday=h("input",{class:"inp num",id:"set-payday",inputmode:"numeric",placeholder:"เช่น 25",value:+state.settings.payday>0?String(state.settings.payday):""});
+  const save=h("button",{class:"btn primary block",id:"fix-save",type:"button"},"บันทึกรายการค่าประจำ");
+  save.addEventListener("click",async()=>{
+    const clean=items.map(it=>({id:it.id,name:(it.name||"").trim(),kind:it.kind||"other",amount:+it.amount>0?r2(+it.amount):0,variable:!!it.variable,dueDay:+it.dueDay||0,until:it.until||"",from:it.from||state.month,pay:it.pay||""})).filter(it=>it.name);
+    const sv=num(salary.value),pd=Math.round(num(payday.value));
+    save.disabled=true;
+    if(await mutateDoc("settings",s=>{
+      s.fixedItems=clean;s.salary=sv>0?r2(sv):0;s.payday=pd>=1&&pd<=31?pd:0;
+      // keep card bills selectable as pay methods
+      const pm=s.payMethods||defaultPayMethods(s);
+      clean.filter(c=>c.kind==="card").forEach(c=>{const ex=pm.find(p=>p.billId===c.id);if(ex)ex.name=c.name;else if(!pm.some(p=>p.name===c.name))pm.push({name:c.name,credit:true,billId:c.id})});
+      s.payMethods=pm;
+    },"บันทึกค่าประจำแล้ว")){closeSheet();state.tab="fixed";render()}else save.disabled=false;
+  });
+  const body=h("div",{style:"display:grid;gap:16px"},
+    h("div",{class:"two"},
+      h("div",{class:"field"},h("label",{for:"set-salary"},"เงินเดือนโดยประมาณ"),salary),
+      h("div",{class:"field"},h("label",{for:"set-payday"},"เงินเดือนเข้าวันที่"),payday)),
+    h("div",{class:"hint"},"ใช้ประมาณรายรับในเดือนที่ยังไม่ได้บันทึกรายรับจริง และเรียงค่าประจำตามลำดับที่ต้องจ่ายหลังเงินเดือนออก"),
+    fresh?h("div",{class:"hint"},"ใส่รายการที่พบบ่อยไว้ให้ แก้ยอดให้ตรงของจริง รายการไหนไม่มีก็กดเอาออก"):null,
+    h("div",{class:"hint"},"ประเภท \"บัตรเครดิต/Pay Later\" จะขึ้นเป็นช่องทางจ่ายเงินแบบจ่ายทีหลังให้เลือกตอนจดรายจ่าย"),
+    h("div",{class:"field"},h("span",{class:"lbl"},"รายการที่ต้องจ่ายทุกเดือน ("+items.length+")"),list,add));
+  openSheet("ค่าใช้จ่ายประจำ",body,h("div",{class:"sheet-foot"},save));
+}
+
+/* ---------- annual ---------- */
+function openAnnual(a){
+  const m=state.month,rec=savedRec(m,a.id);
+  const amt=amountInput("an-amount",rec?rec.amount:a.monthly,{"data-autofocus":true});
+  const bal=fundBalance(a.id),as=annualStatus(a,m);
+  const saveBtn=h("button",{class:"btn primary block",id:"an-save",type:"button"},rec?"แก้ยอดที่กันเดือนนี้":"กันเงินเดือนนี้");
+  saveBtn.addEventListener("click",async()=>{const x=num(amt.value);if(!(x>0))return;saveBtn.disabled=true;if(await saveFund(a,x))closeSheet();else saveBtn.disabled=false});
+  const undo=rec?deleteBtn(async()=>{if(await mutateDoc("funds",f=>{if(f.saved[m])delete f.saved[m][a.id]},"ยกเลิกแล้ว"))closeSheet()},"ยกเลิกการกันเดือนนี้","กดอีกครั้งเพื่อยืนยัน"):null;
+  const spAmt=h("input",{class:"inp num",id:"an-sp-amount",inputmode:"decimal",placeholder:"0"});
+  const spDate=h("input",{class:"inp",type:"date",id:"an-sp-date",value:today()});
+  const spNote=h("input",{class:"inp",id:"an-sp-note",placeholder:"เช่น ต่อประกันชั้น 1",maxlength:"60"});
+  const spBtn=h("button",{class:"btn small",id:"an-sp-save",type:"button",style:"justify-self:start"},"จ่ายจากเงินที่กันไว้");
+  spBtn.addEventListener("click",async()=>{const x=num(spAmt.value);if(!(x>0))return;spBtn.disabled=true;
+    if(await mutateDoc("funds",f=>{f.spend.push({id:uid(),itemId:a.id,date:spDate.value||today(),amount:r2(x),note:spNote.value.trim()})},"บันทึกการจ่าย "+baht(x)))closeSheet();else spBtn.disabled=false});
+  const spends=state.funds.spend.filter(x=>x.itemId===a.id).sort((x,y)=>y.date.localeCompare(x.date));
+  const savedMonths=Object.keys(state.funds.saved).filter(k=>state.funds.saved[k]&&state.funds.saved[k][a.id]).sort().reverse();
+  const body=h("div",{style:"display:grid;gap:14px"},
+    h("div",{class:"split"},h("span",null,"ปีละ ",h("b",{class:"num"},baht(a.yearly))),h("span",null,"แผนกันเดือนละ ",h("b",{class:"num"},baht(a.monthly))),h("span",null,"ยอดสะสม ",h("b",{class:"num"},baht(bal)))),
+    as?h("div",{class:"split"},h("span",null,as.dueTxt),h("span",{class:"pill "+as.cls},as.txt),as.hint?h("span",null,as.hint):null):h("div",{class:"hint"},"ใส่เดือนที่ครบกำหนดในหน้าแก้ไขรายการ แอปจะบอกว่าเงินที่กันไว้พอหรือไม่"),
+    h("div",{class:"field"},h("label",{for:"an-amount"},"กันเงิน"+monthLabel(m)),amt),
+    h("div",{class:"sheet-foot"},undo,saveBtn),
+    h("div",{class:"edit-box"},h("div",{class:"lbl hint"},"ถึงรอบจ่ายจริง (หักออกจากยอดสะสม ไม่ต้องจดเป็นรายจ่ายรายวันซ้ำ)"),
+      h("div",{class:"three"},h("div",{class:"field"},h("label",{for:"an-sp-amount"},"ยอดจ่าย"),spAmt),h("div",{class:"field"},h("label",{for:"an-sp-date"},"วันที่"),spDate),h("div",{class:"field"},h("label",{for:"an-sp-note"},"หมายเหตุ"),spNote)),spBtn),
+    savedMonths.length||spends.length?h("div",{class:"field"},h("span",{class:"lbl"},"ประวัติ"),h("div",{class:"mini-list"},
+      spends.map(x=>h("div",null,h("span",null,dayLabel(x.date)+" จ่ายจริง"+(x.note?" · "+x.note:"")),h("b",{class:"num",style:"color:var(--danger)"},"−"+baht(x.amount)))),
+      savedMonths.slice(0,12).map(k=>h("div",null,h("span",null,"กัน "+monthLabel(k)),h("b",{class:"num"},"+"+baht(state.funds.saved[k][a.id].amount)))))):null);
+  openSheet(a.name,body,null);
+}
+function openAnnualManage(){
+  let items=clone(annualItems());
+  if(!items.length)items=[["ประกันรถ + พ.ร.บ.",15000],["ภาษีรถ + ตรวจสภาพรถ",3300],["ภาษีที่ดิน",500],["ค่าเปลี่ยนน้ำมันเครื่อง",4200]].map(([name,y])=>({id:"a"+uid(),name,yearly:y,monthly:r2(y/12),dueMonth:0}));
+  const list=h("div",{style:"display:grid;gap:10px"});
+  const draw=()=>list.replaceChildren(...items.map((a,i)=>{
+    const id=a.id;
+    const mon=h("input",{class:"inp num",id:"am-"+id,inputmode:"decimal",value:a.monthly?String(a.monthly):"",oninput:e=>{a.monthly=num(e.target.value)||0;a.custom=true}});
+    const yr=h("input",{class:"inp num",id:"ay-"+id,inputmode:"decimal",value:a.yearly?String(a.yearly):"",oninput:e=>{a.yearly=num(e.target.value)||0;if(!a.custom){a.monthly=r2(a.yearly/12);mon.value=a.monthly?String(a.monthly):""}warn()}});
+    const dm=h("select",{class:"inp",id:"ad-"+id,onchange:e=>{a.dueMonth=+e.target.value}},h("option",{value:"0"},"ไม่ระบุ"),TH_M.map((n,k)=>h("option",{value:String(k+1)},n)));dm.value=String(+a.dueMonth||0);
+    const w=h("div",{class:"warn-txt"});
+    const warn=()=>{const y=+a.yearly||0,mm=+a.monthly||0;w.textContent=y&&mm&&Math.abs(mm*12-y)>y*0.05?"กันเดือนละ "+baht(mm)+" × 12 = "+baht(mm*12)+" ไม่เท่ากับปีละ "+baht(y)+" (ถ้าต้องการพอดีใช้ "+baht(r2(y/12))+")":""};
+    mon.addEventListener("input",warn);warn();
+    return h("div",{class:"edit-box"},
+      h("div",{class:"field"},h("label",{for:"an-"+id},"ชื่อรายการ"),h("input",{class:"inp",id:"an-"+id,value:a.name,maxlength:"50",oninput:e=>{a.name=e.target.value}})),
+      h("div",{class:"three"},h("div",{class:"field"},h("label",{for:"ay-"+id},"ยอดต่อปี"),yr),h("div",{class:"field"},h("label",{for:"am-"+id},"กันต่อเดือน"),mon),h("div",{class:"field"},h("label",{for:"ad-"+id},"ครบกำหนดเดือน"),dm)),w,
+      h("button",{type:"button",class:"btn danger small",id:"adel-"+id,style:"justify-self:start",onclick:()=>{items.splice(i,1);draw()}},"เอาออก"));
+  }));
+  draw();
+  const add=h("button",{type:"button",class:"btn",id:"an-add",style:"justify-self:start",onclick:()=>{items.push({id:"a"+uid(),name:"",yearly:0,monthly:0,dueMonth:0});draw()}},"+ เพิ่มรายการ");
+  const save=h("button",{class:"btn primary block",id:"an-msave",type:"button"},"บันทึกค่าใช้จ่ายรายปี");
+  save.addEventListener("click",async()=>{
+    const clean=items.map(a=>({id:a.id,name:(a.name||"").trim(),yearly:r2(+a.yearly||0),monthly:r2(+a.monthly||0),dueMonth:+a.dueMonth||0})).filter(a=>a.name);
+    save.disabled=true;
+    if(await mutateDoc("settings",s=>{s.annualItems=clean},"บันทึกแล้ว"))closeSheet();else save.disabled=false;
+  });
+  openSheet("ค่าใช้จ่ายรายปี",h("div",{style:"display:grid;gap:14px"},
+    h("div",{class:"hint"},"รายการที่จ่ายปีละครั้งหรือเป็นงวด ใส่เดือนที่ครบกำหนดเพื่อให้แอปบอกว่าเงินที่กันไว้จะพอหรือไม่"),list,add),h("div",{class:"sheet-foot"},save));
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  let vs=clone(vehicles());let cats=state.settings.categories.slice();let pms=clone(payMethods());
+  const list=h("div",{style:"display:grid;gap:10px"});
+  const draw=()=>list.replaceChildren(...vs.map((v,i)=>{
+    const name=h("input",{class:"inp",id:"vn-"+v.id,value:v.name,maxlength:"40",oninput:e=>{v.name=e.target.value}});
+    const fuel=h("select",{class:"inp",id:"vf-"+v.id,onchange:e=>{v.fuel=e.target.value}},h("option",{value:""},"ไม่ระบุ"),FUELS.map(x=>h("option",{value:x},x)));fuel.value=v.fuel||"";
+    return h("div",{class:"edit-box"},
+      h("div",{class:"two"},h("div",{class:"field"},h("label",{for:"vn-"+v.id},"ชื่อเรียกรถ"),name),h("div",{class:"field"},h("label",{for:"vf-"+v.id},"น้ำมันที่ใช้ประจำ"),fuel)),
+      vs.length>1?h("button",{type:"button",class:"btn danger small",id:"vdel-"+v.id,style:"justify-self:start",onclick:()=>{vs.splice(i,1);draw()}},"เอาคันนี้ออก"):null);
+  }));
+  draw();
+  const addV=h("button",{type:"button",class:"btn",id:"veh-add",style:"justify-self:start",onclick:()=>{vs.push({id:"v"+uid(),name:"รถคันที่ "+(vs.length+1),fuel:""});draw()}},"+ เพิ่มรถ");
+  // pay methods
+  const pmList=h("div",{style:"display:grid;gap:8px"});
+  const drawPm=()=>pmList.replaceChildren(...pms.map((p,i)=>{
+    const cb=h("input",{type:"checkbox",id:"pmc-"+i,onchange:e=>{p.credit=e.target.checked;drawPm()}});cb.checked=!!p.credit;
+    const bill=h("select",{class:"inp",id:"pmb-"+i,onchange:e=>{p.billId=e.target.value}},h("option",{value:""},"ไม่ผูกกับบิล"),fixedItems().map(f=>h("option",{value:f.id},"บิล: "+f.name)));bill.value=p.billId||"";
+    return h("div",{class:"edit-box",style:"gap:6px"},
+      h("div",{style:"display:flex;gap:8px;align-items:center"},h("input",{class:"inp",id:"pmn-"+i,value:p.name,maxlength:"30","aria-label":"ชื่อช่องทาง",oninput:e=>{p.name=e.target.value}}),
+        h("button",{type:"button",class:"icon-btn",id:"pmx-"+i,"aria-label":"เอาช่องทางนี้ออก",html:ICON.x,onclick:()=>{pms.splice(i,1);drawPm()}})),
+      h("label",{class:"toggle",for:"pmc-"+i},cb,"จ่ายทีหลัง (บัตรเครดิต/Pay Later)"),p.credit?bill:null);
+  }));
+  drawPm();
+  const addPm=h("button",{type:"button",class:"btn small",id:"pm-add",style:"justify-self:start",onclick:()=>{pms.push({name:"",credit:false,billId:""});drawPm()}},"+ เพิ่มช่องทาง");
+  const catBox=h("div",{class:"chips",id:"set-cats"});
+  const drawCats=()=>catBox.replaceChildren(...cats.map((c,i)=>h("button",{type:"button",class:"chip",id:"sc-"+i,"aria-label":"เอาหมวด "+c+" ออก",onclick:()=>{cats.splice(i,1);drawCats()}},h("i",{class:"sw",style:"background:"+catColor(c)}),c," ×")));
+  drawCats();
+  const newCat=h("input",{class:"inp",id:"set-newcat",placeholder:"ชื่อหมวดใหม่",maxlength:"40"});
+  const addCat=h("button",{type:"button",class:"btn small",id:"set-addcat",onclick:()=>{const c=newCat.value.trim();if(c&&!cats.includes(c)){cats.push(c);newCat.value="";drawCats()}}},"เพิ่มหมวด");
+  const budget=h("input",{class:"inp num",id:"set-budget",inputmode:"decimal",placeholder:"ไม่ตั้งงบ",value:state.settings.budget?String(state.settings.budget):""});
+  const save=h("button",{class:"btn primary block",id:"set-save",type:"button"},"บันทึกการตั้งค่า");
+  save.addEventListener("click",async()=>{
+    const clean=vs.map(v=>({id:v.id,name:(v.name||"").trim()||"รถไม่มีชื่อ",fuel:v.fuel||""}));
+    const seen={};const pm=pms.map(p=>({name:(p.name||"").trim(),credit:!!p.credit,billId:p.credit?(p.billId||""):""})).filter(p=>p.name&&!seen[p.name]&&(seen[p.name]=1));
+    const b=num(budget.value);save.disabled=true;
+    if(await mutateDoc("settings",s=>{s.vehicles=clean;s.budget=b>0?Math.round(b):0;s.categories=cats.length?cats:DEFAULT_CATS.slice();s.payMethods=pm.length?pm:defaultPayMethods(s)},"บันทึกการตั้งค่าแล้ว"))closeSheet();else save.disabled=false;
+  });
+  const xl=h("button",{class:"btn",id:"export-xlsx",type:"button",style:"justify-self:start"},"ส่งออกข้อมูลทั้งหมดเป็น Excel (.xlsx)");
+  xl.addEventListener("click",()=>exportXlsx(xl));
+  const exp=h("button",{class:"btn small",id:"export-csv",type:"button",style:"justify-self:start"},"CSV เฉพาะ"+monthLabel(state.month));
+  exp.addEventListener("click",()=>exportCSV(exp));
+  const where=backend&&backend.kind==="cloud"?"ข้อมูลเก็บในบัญชี Claude ของคุณ เปิดจากมือถือหรือคอมก็เห็นชุดเดียวกัน คนอื่นที่เปิดลิงก์นี้มองไม่เห็นข้อมูลของคุณ":"ข้อมูลบันทึกไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง รายการจะไม่ตามไป ควรส่งออก Excel เก็บไว้เป็นระยะ";
+  const body=h("div",{style:"display:grid;gap:18px"},
+    h("div",{class:"field"},h("span",{class:"lbl"},"ข้อมูลสำรอง"),h("button",{class:"btn primary",id:"set-backup",type:"button",style:"justify-self:start",onclick:()=>openBackup()},"ย้าย / สำรองข้อมูล"),xl,exp,h("div",{class:"hint"},"ไฟล์ Excel มีทุกเดือน แยกชีต: สรุปรายเดือน รายจ่ายรายวัน รายรับ เงินเดือน+รายจ่ายประจำ เติมน้ำมัน ค่าบำรุงรักษารถ ค่าใช้จ่ายรายปี และเงินออม · "+where)),
+    h("div",{class:"field"},h("span",{class:"lbl"},"ค่าใช้จ่ายประจำ รายปี และเงินเดือน"),h("div",{class:"chips"},
+      h("button",{type:"button",class:"btn small",id:"set-fixed",onclick:()=>openFixedManage()},"ค่าประจำ / เงินเดือน"),
+      h("button",{type:"button",class:"btn small",id:"set-annual",onclick:()=>openAnnualManage()},"ค่าใช้จ่ายรายปี"),
+      h("button",{type:"button",class:"btn small",id:"set-acc",onclick:()=>openAccountsManage()},"บัญชีออม/ลงทุน"))),
+    h("div",{class:"field"},h("span",{class:"lbl"},"ช่องทางจ่ายเงิน"),h("div",{class:"hint"},"ช่องทางแบบจ่ายทีหลังจะไม่หักจากเงินคงเหลือตอนรูด แต่ไปนับตอนติ๊กจ่ายบิลที่ผูกไว้ กันไม่ให้นับซ้ำ"),pmList,addPm),
+    h("div",{class:"field"},h("label",{for:"set-budget"},"งบใช้จ่ายรายวันต่อเดือน (บาท)"),budget,h("div",{class:"hint"},"รวมน้ำมัน ซ่อมรถ และรูดบัตร ไม่รวมค่าประจำ เว้นว่างถ้าไม่ต้องการ")),
+    h("div",{class:"field"},h("span",{class:"lbl"},"กลุ่มรายจ่าย (แตะเพื่อเอาออก)"),catBox,h("div",{style:"display:flex;gap:8px"},newCat,addCat)),
+    h("div",{class:"field"},h("span",{class:"lbl"},"รถที่ใช้"),list,addV));
+  openSheet("ตั้งค่า",body,h("div",{class:"sheet-foot"},save));
+}
+
+/* ================= export ================= */
+async function exportCSV(btn){
+  const m=state.month;
+  const q=v=>{const s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const rows=[["วันที่","ประเภท","กลุ่ม/รถ/บัญชี","ชื่อรายการ","จ่ายโดย","จำนวนเงิน(บาท)","ลิตร","ราคา/ลิตร","เลขไมล์","หมายเหตุ"]];
+  const items=[]
+    .concat(md().expenses.map(e=>[e.date,"รายจ่าย",e.cat,e.note,e.pay,e.amount,"","","",isCredit(e)?"จ่ายทีหลัง":""]))
+    .concat(md().income.map(e=>[e.date,"รายรับ",e.group,e.note,"",e.amount,"","","",""]))
+    .concat(Object.values(md().fixed).map(p=>[p.date||m+"-01","ค่าประจำ",(FK[p.kind]||FK.other).name,p.name+(p.note?" · "+p.note:""),p.pay,p.amount,"","","",""]))
+    .concat(savingsMonth(m).map(s=>{const a=accById(s.account);return[s.date,s.dir==="out"?"ถอนเงินออม":"ฝาก/ลงทุน",a?a.name:"",s.note,"",s.amount,"","","",""]}))
+    .concat(fuelMonth(m).map(f=>{const v=vehById(f.vid);return[f.date,"น้ำมัน",v?v.name:"",f.station,f.pay||"",f.amount,f.liters,f.ppl,f.odo||"",f.reimb?"เบิกบริษัท":isCredit(f)?"จ่ายทีหลัง":""]}))
+    .concat(serviceMonth(m).map(s=>{const v=vehById(s.vid);return[s.date,"ซ่อมบำรุง",v?v.name:"",(s.shop?s.shop+": ":"")+(s.items||[]).map(x=>x.name).join(", "),s.pay||"",s.total,"","",s.odo||"",s.reimb?"เบิกบริษัท":""]}));
+  items.sort((a,b)=>String(a[0]).localeCompare(String(b[0]))).forEach(r=>rows.push(r));
+  const csv="﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n");
+  const dl=DL;
+  if(dl){try{await dl.save({filename:"expense-"+m+".csv",data:csv});return}catch(e){if(e&&e.code==="declined")return}}
+  try{await navigator.clipboard.writeText(csv.slice(1));toast("คัดลอก CSV แล้ว วางลง Excel ได้เลย")}
+  catch(e){const ta=h("textarea",{class:"inp",id:"csv-text",rows:"6",readonly:true});ta.value=csv.slice(1);btn.after(ta);ta.select();toast("เลือกข้อความแล้ว กดคัดลอกได้เลย")}
+}
+let xlsxP=null;
+function loadXLSX(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  if(!xlsxP)xlsxP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload=()=>window.XLSX?res(window.XLSX):rej(new Error("no XLSX"));s.onerror=()=>{xlsxP=null;rej(new Error("load failed"))};document.head.append(s)});
+  return xlsxP;
+}
+function buildWorkbook(X,months){
+  const wb=X.utils.book_new();
+  const keys=Object.keys(months).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
+  const docs={};keys.forEach(k=>{docs[k]=normMonth(months[k])});
+  const serial=s=>{const[y,mo,d]=s.split("-").map(Number);return(Date.UTC(y,mo-1,d)-Date.UTC(1899,11,30))/864e5};
+  const yml=s=>{const[y,mo]=s.split("-").map(Number);return y+"-"+mo};
+  const A=(c,r)=>X.utils.encode_cell({c,r});
+  function add(name,rows,opt){
+    opt=opt||{};
+    const ws=X.utils.aoa_to_sheet(rows);
+    const rg=X.utils.decode_range(ws["!ref"]||"A1");
+    for(let R=1;R<=rg.e.r;R++){
+      (opt.date||[]).forEach(C=>{const c=ws[A(C,R)];if(c&&typeof c.v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(c.v))ws[A(C,R)]={t:"n",v:serial(c.v),z:"dd/mm/yyyy"}});
+      (opt.money||[]).forEach(C=>{const c=ws[A(C,R)];if(c&&c.t==="n")c.z="#,##0.00"});
+    }
+    if(opt.widths)ws["!cols"]=opt.widths.map(w=>({wch:w}));
+    X.utils.book_append_sheet(wb,ws,name);return ws;
+  }
+  // 1. monthly summary
+  const sumRows=[["เดือน","รายรับ","ค่าใช้จ่ายประจำ","กันเงินรายปี","รายจ่ายรายวัน (เงินสด/โอน)","น้ำมัน+ซ่อมรถ (จ่ายเอง)","ลงทุน/ออม สุทธิ","คงเหลือ","รูดบัตร/จ่ายทีหลัง (ไปอยู่ในบิล)","น้ำมันเบิกบริษัท"]];
+  keys.forEach(k=>{const d=docs[k],t=monthTotals(k,d),fx=fixedSummary(k,d);
+    sumRows.push([monthLabel(k),r2(t.incT),r2(fx.total),r2(t.annualSet),r2(t.exCash),r2(t.fuelCash+t.svcCash),r2(t.savNet),r2(t.incT-fx.total-t.annualSet-t.dailyCash-t.savNet),r2(t.credit),r2(t.fuelReimb)])});
+  const ws1=add("สรุปรายเดือน",sumRows,{money:[1,2,3,4,5,6,7,8,9],widths:[16,12,14,12,18,16,14,12,18,14]});
+  for(let i=1;i<sumRows.length;i++){const R=i+1;const c=ws1[A(7,i)];if(c)c.f="B"+R+"-C"+R+"-D"+R+"-E"+R+"-F"+R+"-G"+R}
+  // 2. daily expenses
+  const ex=[["วันที่","ชื่อรายการ","จำนวนเงิน","กลุ่ม","จ่ายโดย","จ่ายทีหลัง","Year-Month"]];
+  keys.forEach(k=>docs[k].expenses.slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.t||0)-(b.t||0)).forEach(e=>ex.push([e.date,e.note||"",r2(+e.amount||0),e.cat||"",e.pay||null,isCredit(e)?"ใช่":null,yml(e.date)])));
+  add("รายจ่ายรายวัน",ex,{date:[0],money:[2],widths:[12,32,12,24,14,10,11]});
+  // 3. income
+  const inc=[["วันที่","ชื่อรายการ","จำนวนเงิน","กลุ่ม","Year-Month"]];
+  keys.forEach(k=>docs[k].income.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>inc.push([e.date,e.note||e.group,r2(+e.amount||0),e.group,yml(e.date)])));
+  add("รายรับ",inc,{date:[0],money:[2],widths:[12,30,12,16,11]});
+  // 4. fixed matrix
+  const items=[],seen={};
+  fixedItems().forEach(i=>{items.push({id:i.id,name:i.name});seen[i.id]=1});
+  keys.forEach(k=>Object.keys(docs[k].fixed).forEach(id=>{if(!seen[id]){seen[id]=1;items.push({id,name:docs[k].fixed[id].name||id})}}));
+  const mx=[["รายการ \\ เดือน"].concat(keys.map(monthShort)),["รายรับ"].concat(keys.map(k=>r2(sum(docs[k].income,i=>i.amount))))];
+  items.forEach(it=>mx.push([it.name].concat(keys.map(k=>{const p=docs[k].fixed[it.id];return p?r2(+p.amount||0):null}))));
+  const totR=mx.length;mx.push(["รวม"].concat(keys.map(k=>r2(sum(Object.values(docs[k].fixed),p=>p.amount)))));
+  mx.push(["คงเหลือ"].concat(keys.map((k,i)=>r2(mx[1][i+1]-mx[totR][i+1]))));
+  const ws4=add("เงินเดือน+รายจ่ายประจำ",mx,{money:keys.map((_,i)=>i+1),widths:[28].concat(keys.map(()=>12))});
+  keys.forEach((_,i)=>{const col=X.utils.encode_col(i+1);
+    if(items.length)ws4[A(i+1,totR)].f="SUM("+col+"3:"+col+(2+items.length)+")";
+    ws4[A(i+1,totR+1)].f=col+"2-"+col+(totR+1)});
+  // 5. fuel
+  const fu=[["วันที่","รถ","จำนวนลิตร","บาท/ลิตร","จำนวนเงิน","เลขไมล์เติม","ผลต่างระยะทาง","กม./ลิตร","บาท/กม.","เบิกบริษัท","จ่ายโดย"]];
+  vehicles().forEach(v=>{const st=fuelStats(v.id);state.garage.fuel.filter(f=>f.vid===v.id).sort((a,b)=>a.date.localeCompare(b.date)||(a.odo||0)-(b.odo||0)).forEach(f=>{const g=st.seg[f.id];
+    fu.push([f.date,v.name,Math.round((+f.liters||0)*1000)/1000,r2(+f.ppl||0),r2(+f.amount||0),f.odo||null,g?g.km:null,g?r2(g.kmpl):null,g?Math.round(g.bpk*1000)/1000:null,f.reimb?"ใช่":null,f.pay||null])})});
+  add("เติมน้ำมัน",fu,{date:[0],money:[3,4],widths:[12,16,11,10,12,12,13,10,10,10,12]});
+  // 6. maintenance
+  const sv=[["วันที่","รถ","ชื่อร้าน","เลขไมล์","รายการ","จำนวน","หน่วย","ราคาต่อชิ้น","ราคารวม"]];
+  state.garage.service.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{const v=vehById(s.vid);(s.items||[]).forEach(x=>sv.push([s.date,v?v.name:"",s.shop||"",s.odo||null,x.name,+x.qty||1,x.unit||"",r2(+x.price||0),r2((+x.qty||1)*(+x.price||0))]))});
+  const ws6=add("ค่าบำรุงรักษารถ",sv,{date:[0],money:[7,8],widths:[12,16,22,10,26,8,8,12,12]});
+  for(let i=1;i<sv.length;i++){const c=ws6[A(8,i)];if(c)c.f="F"+(i+1)+"*H"+(i+1)}
+  // 7. annual
+  const fm=Object.keys(state.funds.saved).sort();
+  const an=[["รายการ","ยอดค่าใช้จ่าย (ต่อปี)","ยอดเก็บต่อเดือน","ครบกำหนดเดือน","จ่ายจริงแล้ว","ยอดสะสมคงเหลือ"].concat(fm.map(monthShort))];
+  annualItems().forEach(a=>an.push([a.name,r2(+a.yearly||0),r2(+a.monthly||0),+a.dueMonth?TH_M[a.dueMonth-1]:null,r2(sum(state.funds.spend.filter(x=>x.itemId===a.id),x=>x.amount)),r2(fundBalance(a.id))].concat(fm.map(k=>{const r=state.funds.saved[k][a.id];return r?r2(+r.amount||0):null}))));
+  add("ค่าใช้จ่ายรายปี",an,{money:[1,2,4,5].concat(fm.map((_,i)=>i+6)),widths:[32,16,14,14,12,14].concat(fm.map(()=>10))});
+  // 8. savings
+  const se=[["วันที่","บัญชี","ประเภท","จำนวนเงิน","หมายเหตุ"]];
+  state.savings.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{const a=accById(e.account);se.push([e.date,a?a.name:"",e.dir==="out"?"ถอน":"ฝาก/ลงทุน",r2(signedSav(e)),e.note||""])});
+  add("เงินออม-ลงทุน",se,{date:[0],money:[3],widths:[12,22,12,12,30]});
+  const ab=[["บัญชี","ประเภท","ยอดตั้งต้น","ฝาก/ลงทุนรวม","ถอนรวม","คงเหลือ"]];
+  accounts().forEach(a=>{const es=state.savings.entries.filter(e=>e.account===a.id);ab.push([a.name,a.kind==="invest"?"ลงทุน":"เงินออม",r2(+a.opening||0),r2(sum(es.filter(e=>e.dir!=="out"),e=>e.amount)),r2(sum(es.filter(e=>e.dir==="out"),e=>e.amount)),r2(accountBalance(a.id))])});
+  const wsB=add("ยอดบัญชี",ab,{money:[2,3,4,5],widths:[22,10,12,14,12,12]});
+  for(let i=1;i<ab.length;i++){const c=wsB[A(5,i)];if(c)c.f="C"+(i+1)+"+D"+(i+1)+"-E"+(i+1)}
+  return wb;
+}
+async function exportXlsx(btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent="กำลังเตรียมไฟล์…";
+  try{
+    const[X,months]=await Promise.all([loadXLSX(),backend.listMonths()]);
+    if(state.monthReady)months[state.month]=clone(state.monthDoc);
+    const data=X.write(buildWorkbook(X,months),{bookType:"xlsx",type:"array"});
+    const dl=DL;
+    if(!dl){toast("หน้านี้ดาวน์โหลดไฟล์ไม่ได้ ลองเปิดจากแอป Claude หรือเบราว์เซอร์ที่ล็อกอินแล้ว");return}
+    try{await dl.save({filename:"expense-"+today()+".xlsx",data})}catch(e){if(!(e&&e.code==="declined"))toast("บันทึกไฟล์ไม่สำเร็จ ลองอีกครั้ง")}
+  }catch(e){console.error("export failed",e);toast("ส่งออกไม่สำเร็จ ลองอีกครั้ง")}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+
+/* ================= backup & move (no account needed) ================= */
+const BKEY=LKEY+"-backup";
+const lastBackup=()=>{try{return +localStorage.getItem(BKEY)||0}catch(e){return 0}};
+const markBackup=()=>{try{localStorage.setItem(BKEY,String(Date.now()))}catch(e){}};
+function startBackend(){
+  backend=makeLocal();
+  setStatus(backend.ok?"ok":"warn",backend.ok?"บันทึกในเครื่องนี้ · ไม่ต้องล็อกอิน":"เบราว์เซอร์นี้บันทึกข้อมูลไม่ได้ (โหมดส่วนตัว?)");
+  ["settings","garage","funds","savings"].forEach(n=>backend.watchDoc(n,d=>{state[n]=NORM[n](d);render()}));
+  backend.watchMonth(state.month,onMonth);
+}
+function rawData(){try{return localStorage.getItem(LKEY)||"{}"}catch(e){return"{}"}}
+function toB64(buf){const b=new Uint8Array(buf);let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+function fromB64(t){const s=atob(t.replace(/\s+/g,""));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}
+async function backupText(){
+  const raw=rawData();
+  try{if(window.CompressionStream){const buf=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();return"SMJ1:"+toB64(buf)}}catch(e){}
+  return"SMJ0:"+raw;
+}
+async function parseBackup(text){
+  text=String(text||"").trim();let obj;
+  if(text.startsWith("SMJ1:"))obj=JSON.parse(await new Response(new Blob([fromB64(text.slice(5))]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  else if(text.startsWith("SMJ0:"))obj=JSON.parse(text.slice(5));
+  else obj=JSON.parse(text);
+  if(!obj||typeof obj!=="object"||!("months" in obj))throw new Error("not a backup");
+  return obj;
+}
+function backupSummary(o){
+  const ms=Object.keys(o.months||{});
+  const n=sum(ms,k=>{const d=o.months[k]||{};return(d.expenses||[]).length+(d.income||[]).length+Object.keys(d.fixed||{}).length});
+  return ms.length+" เดือน · "+n+" รายการ · เติมน้ำมัน "+((o.garage&&o.garage.fuel)||[]).length+" ครั้ง";
+}
+function openBackup(){
+  const status=h("div",{class:"hint"});
+  const codeBox=h("textarea",{class:"inp",id:"bk-code",rows:"4",readonly:true,hidden:true,style:"font-size:.75rem"});
+  const copyBtn=h("button",{class:"btn primary",id:"bk-copy",type:"button",style:"justify-self:start"},"คัดลอกรหัสสำรองข้อมูล");
+  copyBtn.addEventListener("click",()=>{
+    const p=backupText();
+    const done=t=>{markBackup();status.textContent="คัดลอกแล้ว ("+fmt(t.length,0)+" ตัวอักษร) นำไปวางในช่องนำเข้าของเครื่องหรือไอคอนปลายทาง"};
+    const fallback=async()=>{const t=await p;codeBox.value=t;codeBox.hidden=false;codeBox.focus();codeBox.select();markBackup();status.textContent="คัดลอกอัตโนมัติไม่ได้ กดค้างที่ช่องด้านบน เลือกทั้งหมด แล้วคัดลอก"};
+    try{
+      if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)
+        navigator.clipboard.write([new ClipboardItem({"text/plain":p.then(t=>new Blob([t],{type:"text/plain"}))})]).then(()=>p.then(done)).catch(fallback);
+      else if(navigator.clipboard&&navigator.clipboard.writeText)
+        p.then(t=>navigator.clipboard.writeText(t).then(()=>done(t))).catch(fallback);
+      else fallback();
+    }catch(e){fallback()}
+  });
+  const fileBtn=h("button",{class:"btn small",id:"bk-file",type:"button",style:"justify-self:start"},"บันทึกเป็นไฟล์ (.json)");
+  fileBtn.addEventListener("click",async()=>{const dl=DL;
+    if(!dl){toast("หน้านี้ดาวน์โหลดไฟล์ไม่ได้ ใช้ปุ่มคัดลอกรหัสแทน");return}
+    try{await dl.save({filename:"expense-backup-"+today()+".json",data:rawData()});markBackup();status.textContent="บันทึกไฟล์แล้ว"}catch(e){if(!(e&&e.code==="declined"))toast("บันทึกไฟล์ไม่สำเร็จ")}});
+  const paste=h("textarea",{class:"inp",id:"bk-paste",rows:"4",placeholder:"วางรหัสสำรองข้อมูลที่นี่ (ขึ้นต้นด้วย SMJ)",style:"font-size:.75rem"});
+  const file=h("input",{type:"file",id:"bk-upload",accept:".json,.txt,application/json,text/plain",class:"inp"});
+  const info=h("div",{class:"hint"});
+  const confirmBtn=h("button",{class:"btn danger",id:"bk-apply",type:"button",hidden:true},"นำเข้าข้อมูลนี้");
+  let pending=null,armed=false;
+  const check=async text=>{pending=null;armed=false;confirmBtn.hidden=true;confirmBtn.textContent="นำเข้าข้อมูลนี้";if(!String(text||"").trim()){info.textContent="";return}
+    try{pending=await parseBackup(text);info.textContent="พบข้อมูล: "+backupSummary(pending)+(backend.hasData()?" · ข้อมูลที่มีอยู่ในเครื่องนี้จะถูกแทนที่":"");confirmBtn.hidden=false}
+    catch(e){info.textContent="อ่านรหัสนี้ไม่ได้ ตรวจว่าคัดลอกมาครบทั้งหมด"}};
+  paste.addEventListener("input",()=>check(paste.value));
+  file.addEventListener("change",()=>{const f=file.files&&file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{paste.value=String(r.result||"");check(paste.value)};r.readAsText(f)});
+  confirmBtn.addEventListener("click",()=>{
+    if(!pending)return;
+    if(backend.hasData()&&!armed){armed=true;confirmBtn.textContent="กดอีกครั้งเพื่อแทนที่ข้อมูลในเครื่องนี้";return}
+    try{localStorage.setItem(LKEY,JSON.stringify(pending))}catch(e){toast("บันทึกลงเครื่องไม่ได้");return}
+    const sumTxt=backupSummary(pending);markBackup();startBackend();closeSheet();render();toast("นำเข้าแล้ว: "+sumTxt);
+  });
+  const lb=lastBackup();
+  openSheet("ย้าย / สำรองข้อมูล",h("div",{style:"display:grid;gap:16px"},
+    h("div",{class:"note-box"},h("b",null,"ทำไมต้องสำรอง"),
+      h("span",null,"แอปนี้ไม่ต้องล็อกอิน ข้อมูลจึงเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น บน iPhone ข้อมูลใน Safari กับไอคอนบนหน้าโฮมแยกกัน ใช้รหัสนี้ย้ายข้อมูลข้ามกัน หรือย้ายไปเครื่องใหม่")),
+    h("div",{class:"field"},h("span",{class:"lbl"},"1. คัดลอกจากที่ที่มีข้อมูลอยู่"),copyBtn,fileBtn,codeBox,status,
+      h("div",{class:"hint"},lb?"สำรองล่าสุด "+dayMid(ymd(new Date(lb))):"ยังไม่เคยสำรอง")),
+    h("div",{class:"field"},h("span",{class:"lbl"},"2. วางในที่ที่จะใช้ต่อ"),paste,h("div",{class:"hint"},"หรือเลือกไฟล์สำรอง"),file,info,confirmBtn)),null);
+}
+function startCard(){
+  return h("section",{class:"card",style:"display:grid;gap:10px"},
+    h("div",{class:"sec-title",style:"margin:0"},"เริ่มใช้งาน"),
+    h("div",{class:"mini-list",style:"gap:8px"},
+      h("b",null,"1. ใช้บนมือถือ: เพิ่มหน้านี้ไว้ที่หน้าโฮมก่อน แล้วเริ่มจดจากไอคอนนั้นเลย"),
+      h("span",{class:"hint"},"iPhone: Safari → ปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม · Android: Chrome → ⋮ → เพิ่มลงในหน้าจอหลัก"),
+      h("b",null,"2. ตั้งค่าใช้จ่ายประจำและเงินเดือนในแท็บค่าประจำ"),
+      h("b",null,"3. สำรองข้อมูลเป็นระยะ ที่ตั้งค่า → ย้าย / สำรองข้อมูล")),
+    h("div",{class:"hint"},"ไม่ต้องล็อกอิน ข้อมูลอยู่ในเครื่องของคุณ คนอื่นมองไม่เห็น"),
+    h("button",{class:"link-btn",id:"start-import",onclick:()=>openBackup()},"จดไว้ใน Safari หรือเครื่องอื่นแล้ว? ย้ายข้อมูลมาที่นี่ →"));
+}
+function backupNudge(){
+  const lb=lastBackup();if(lb&&Date.now()-lb<14*864e5)return null;
+  return h("div",{class:"note-box",style:"grid-template-columns:1fr auto;align-items:center"},
+    h("span",null,lb?"ไม่ได้สำรองข้อมูลมา "+Math.floor((Date.now()-lb)/864e5)+" วัน":"ยังไม่เคยสำรองข้อมูล ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ข้อมูลจะหาย"),
+    h("button",{class:"btn small",id:"nudge-backup",onclick:()=>openBackup()},"สำรองเลย"));
+}
+
+/* ================= wiring ================= */
+function setMonth(m){state.month=m;state.monthDoc=emptyMonth();state.monthReady=false;state.showAllFills=false;if(backend)backend.watchMonth(m,onMonth);render()}
+function goToMonthOf(d){const m=d.slice(0,7);if(m!==state.month)setMonth(m);else render()}
+function onMonth(d){state.monthDoc=normMonth(d);state.monthReady=true;state.monthDoc.expenses.forEach(e=>{if(e.note)state.suggest[e.note]=e.cat});render()}
+const TABS=["overview","fixed","list","sav","car"];
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.tab;render();try{localStorage.setItem(LKEY+"-tab",state.tab)}catch(e){}}));
+$("#m-prev").addEventListener("click",()=>setMonth(shiftMonth(state.month,-1)));
+$("#m-next").addEventListener("click",()=>setMonth(shiftMonth(state.month,1)));
+$("#add-exp").addEventListener("click",()=>backend&&openExpense(null));
+$("#add-inc").addEventListener("click",()=>backend&&openIncome(null));
+$("#add-fuel").addEventListener("click",()=>backend&&openFuel(null));
+$("#btn-settings").addEventListener("click",()=>backend&&openSettings());
+try{const t=localStorage.getItem(LKEY+"-tab");if(t&&TABS.includes(t))state.tab=t}catch(e){}
+render();
+
+(async function boot(){
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+  startBackend();
+  for(const k of [1,2]){try{const d=await backend.getMonth(shiftMonth(state.month,-k));if(d&&Array.isArray(d.expenses))d.expenses.forEach(e=>{if(e.note&&!(e.note in state.suggest))state.suggest[e.note]=e.cat})}catch(e){}}
+})();
+})();
+</script>
+</body>
+</html>
